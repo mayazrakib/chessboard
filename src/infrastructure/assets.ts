@@ -1,23 +1,23 @@
-import type { ChessboardAssets, } from "../api/types.js";
+import type { ChessboardAssets } from "../api/types.js";
 
 const DEFAULT_ASSETS: Required<ChessboardAssets> = {
     stylesheet_url: new URL(
         "../style.css",
-        import.meta.url,
+        import.meta.url
     ).href,
 
     piece_sprite_url: new URL(
         "../../assets/images/pieces/pieces.svg",
-        import.meta.url,
-    ).href,
+        import.meta.url
+    ).href
 };
 
-let configured_assets = { ...DEFAULT_ASSETS, };
+let configured_assets = { ...DEFAULT_ASSETS };
 
-export function resolve_assets(assets: ChessboardAssets,): Required<ChessboardAssets> {
-    const resolved = { ...configured_assets, };
+export function resolve_assets(assets: ChessboardAssets): Required<ChessboardAssets> {
+    const resolved = { ...configured_assets };
 
-    for (const key of ["stylesheet_url", "piece_sprite_url",] as const) {
+    for (const key of ["stylesheet_url", "piece_sprite_url"] as const) {
         const url = assets[key];
 
         if (url === undefined) {
@@ -30,7 +30,7 @@ export function resolve_assets(assets: ChessboardAssets,): Required<ChessboardAs
         }
 
         if (typeof url !== "string" || !url.trim()) {
-            throw new TypeError(`Failed to configure assets: ${key} must be a nonempty URL.`,);
+            throw new TypeError(`Failed to configure assets: ${key} must be a nonempty URL.`);
         }
 
         resolved[key] = url;
@@ -39,6 +39,6 @@ export function resolve_assets(assets: ChessboardAssets,): Required<ChessboardAs
     return resolved;
 }
 
-export function configure_chessboard_assets(assets: ChessboardAssets,): void {
-    configured_assets = resolve_assets(assets,);
+export function configure_chessboard_assets(assets: ChessboardAssets): void {
+    configured_assets = resolve_assets(assets);
 }

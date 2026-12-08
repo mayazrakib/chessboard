@@ -1,5 +1,5 @@
-import { Slider, } from "@base-ui/react/slider"
-import { cn, } from "cn"
+import { Slider } from "@base-ui/react/slider"
+import { cn } from "cn"
 
 function ChessboardSlider({
     className,
@@ -8,18 +8,18 @@ function ChessboardSlider({
     min = 0,
     max = 100,
     ...props
-}: Slider.Root.Props,) {
-    const slider_values = Array.isArray(value,)
+}: Slider.Root.Props) {
+    const slider_values = Array.isArray(value)
         ? value
-        : Array.isArray(defaultValue,)
+        : Array.isArray(defaultValue)
             ? defaultValue
-            : [min, max,]
+            : [min, max]
 
     return (
         <Slider.Root
             className={cn(
                 "data-horizontal:w-full data-vertical:h-full",
-                className,
+                className
             )}
             data-slot="slider"
             defaultValue={defaultValue}
@@ -34,16 +34,16 @@ function ChessboardSlider({
                     "relative flex w-full touch-none items-center select-none",
                     "data-disabled:opacity-50",
                     "data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto",
-                    "data-vertical:flex-col",
-                ].join(" ",)}
+                    "data-vertical:flex-col"
+                ].join(" ")}
             >
                 <Slider.Track
                     data-slot="slider-track"
                     className={[
                         "relative grow overflow-hidden rounded-full bg-muted select-none",
                         "data-horizontal:h-1 data-horizontal:w-full",
-                        "data-vertical:h-full data-vertical:w-1",
-                    ].join(" ",)}
+                        "data-vertical:h-full data-vertical:w-1"
+                    ].join(" ")}
                 >
                     <Slider.Indicator
                         data-slot="slider-range"
@@ -51,10 +51,10 @@ function ChessboardSlider({
                     />
                 </Slider.Track>
                 {Array.from(
-                    { length: slider_values.length, },
+                    { length: slider_values.length },
                     (
                         _,
-                        index,
+                        index
                     ) => (
                         <Slider.Thumb
                             data-slot="slider-thumb"
@@ -66,14 +66,14 @@ function ChessboardSlider({
                                 "hover:ring-3",
                                 "focus-visible:ring-3 focus-visible:outline-hidden",
                                 "active:ring-3",
-                                "disabled:pointer-events-none disabled:opacity-50",
-                            ].join(" ",)}
+                                "disabled:pointer-events-none disabled:opacity-50"
+                            ].join(" ")}
                         />
-                    ),
+                    )
                 )}
             </Slider.Control>
         </Slider.Root>
     )
 }
 
-export { ChessboardSlider as Slider, }
+export { ChessboardSlider as Slider }

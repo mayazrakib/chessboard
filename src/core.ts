@@ -1,15 +1,15 @@
-import type { Square, } from "chess.js";
+import type { Square } from "chess.js";
 
-import type { AnnotationsDetail, BoardMark, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardMoveDetail, ChessboardPositionDetail, ChessboardStatus, MoveInput, MoveRequest, MoveRequestEndDetail, } from "./api/types.js";
-import type { ChessboardElement, } from "./element/chessboard_element.js";
+import type { AnnotationsDetail, BoardMark, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardMoveDetail, ChessboardPositionDetail, ChessboardStatus, MoveInput, MoveRequest, MoveRequestEndDetail } from "./api/types.js";
+import type { ChessboardElement } from "./element/chessboard_element.js";
 
-export { configure_chessboard_assets, } from "./infrastructure/assets.js";
-export { ChessboardElement, define_chessboard, } from "./element/chessboard_element.js";
-export type { BoardSound, } from "./media/audio.js";
-export type { AccessibilityOptions, AnnotationOptions, BoardLabels, BoardRenderers, CustomizationOptions, InteractionOptions, KeyboardShortcuts, MaterialContext, PieceKey, PieceOptions, PromotionOptions, ResolvedCustomization, SoundOptions, SquareContext, } from "./configuration/options.js";
-export { PgnReplay, } from "./replay.js";
-export { STANDARD_RULES_PROVIDER, } from "./chess/rules.js";
-export type { RulesGame, RulesProvider, } from "./chess/rules.js";
+export { configure_chessboard_assets } from "./infrastructure/assets.js";
+export { ChessboardElement, define_chessboard } from "./element/chessboard_element.js";
+export type { BoardSound } from "./media/audio.js";
+export type { AccessibilityOptions, AnnotationOptions, BoardLabels, BoardRenderers, CustomizationOptions, InteractionOptions, KeyboardShortcuts, MaterialContext, PieceKey, PieceOptions, PromotionOptions, ResolvedCustomization, SoundOptions, SquareContext } from "./configuration/options.js";
+export { PgnReplay } from "./replay.js";
+export { STANDARD_RULES_PROVIDER } from "./chess/rules.js";
+export type { RulesGame, RulesProvider } from "./chess/rules.js";
 export type {
     Annotation,
     AnnotationsDetail,
@@ -39,7 +39,7 @@ export type {
     PromotionRequest,
     QualityProfile,
     ResolvedChessboardOptions,
-    Square,
+    Square
 } from "./api/types.js";
 
 declare global {

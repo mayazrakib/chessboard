@@ -1,5 +1,5 @@
-import { Switch, } from "@base-ui/react/switch"
-import { cn, } from "cn"
+import { Switch } from "@base-ui/react/switch"
+import { cn } from "cn"
 
 function ChessboardSwitch({
     className,
@@ -7,7 +7,7 @@ function ChessboardSwitch({
     ...props
 }: Switch.Root.Props & {
     size?: "sm" | "default"
-},) {
+}) {
     return (
         <Switch.Root
             data-slot="switch"
@@ -28,9 +28,9 @@ function ChessboardSwitch({
                     "data-checked:bg-primary",
                     "data-unchecked:bg-input",
                     "dark:data-unchecked:bg-input/80",
-                    "data-disabled:cursor-not-allowed data-disabled:opacity-50",
+                    "data-disabled:cursor-not-allowed data-disabled:opacity-50"
                 ],
-                className,
+                className
             )}
             {...props}
         >
@@ -46,11 +46,11 @@ function ChessboardSwitch({
                     "dark:data-checked:bg-primary-foreground",
                     "group-data-[size=default]/switch:data-unchecked:translate-x-0",
                     "group-data-[size=sm]/switch:data-unchecked:translate-x-0",
-                    "dark:data-unchecked:bg-foreground",
-                ].join(" ",)}
+                    "dark:data-unchecked:bg-foreground"
+                ].join(" ")}
             />
         </Switch.Root>
     )
 }
 
-export { ChessboardSwitch as Switch, }
+export { ChessboardSwitch as Switch }

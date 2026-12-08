@@ -1,11 +1,11 @@
-import { define_chessboard, } from "./core.js";
+import { define_chessboard } from "./core.js";
 
 export {
     ChessboardElement,
     configure_chessboard_assets,
     define_chessboard,
     PgnReplay,
-    STANDARD_RULES_PROVIDER,
+    STANDARD_RULES_PROVIDER
 } from "./core.js";
 export type {
     AccessibilityOptions,
@@ -53,7 +53,7 @@ export type {
     RulesProvider,
     SoundOptions,
     Square,
-    SquareContext,
+    SquareContext
 } from "./core.js";
 
 define_chessboard();

@@ -1,6 +1,6 @@
-import { type Move, } from "chess.js";
+import { type Move } from "chess.js";
 
-import type { ChessboardElement, } from "./element/chessboard_element.js";
+import type { ChessboardElement } from "./element/chessboard_element.js";
 
 export class PgnReplay {
     readonly moves: readonly Move[];
@@ -14,11 +14,11 @@ export class PgnReplay {
 
     constructor(
         board: ChessboardElement,
-        pgn: string,
+        pgn: string
     ) {
         const game = board.create_game();
-        game.loadPgn(pgn,);
-        this.moves = game.history({ verbose: true, },);
+        game.loadPgn(pgn);
+        this.moves = game.history({ verbose: true });
         this.pgn = game.pgn();
         this.starting_position = this.moves[0]?.before ?? game.fen();
         const headers = game.getHeaders();
@@ -42,27 +42,27 @@ export class PgnReplay {
         this.is_seeking = true;
 
         try {
-            this.board.set_premove(null,);
+            this.board.set_premove(null);
 
-            if (!this.board.set_pgn(this.pgn,)) {
-                throw new Error("Failed to load the replay game.",);
+            if (!this.board.set_pgn(this.pgn)) {
+                throw new Error("Failed to load the replay game.");
             }
 
             this.current_index = this.moves.length;
-            this.seek(0,);
+            this.seek(0);
         } finally {
             this.expected_revision = this.board.get_revision();
             this.is_seeking = false;
         }
     }
 
-    seek(index: number,): void {
-        if (!Number.isInteger(index,) || index < 0 || index > this.moves.length) {
-            throw new RangeError("Failed to seek the replay: move index is outside the game.",);
+    seek(index: number): void {
+        if (!Number.isInteger(index) || index < 0 || index > this.moves.length) {
+            throw new RangeError("Failed to seek the replay: move index is outside the game.");
         }
 
         if (!this.has_current_position()) {
-            throw new Error("Failed to seek the replay: the board position has changed outside the replay.",);
+            throw new Error("Failed to seek the replay: the board position has changed outside the replay.");
         }
 
         this.is_seeking = true;
@@ -70,7 +70,7 @@ export class PgnReplay {
         try {
             this.board.seek_history(
                 index,
-                "replay",
+                "replay"
             );
 
             this.current_index = index;

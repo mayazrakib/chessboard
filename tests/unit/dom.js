@@ -1,9 +1,9 @@
-import { after, } from "node:test";
+import { after } from "node:test";
 
-import { Window, } from "happy-dom";
+import { Window } from "happy-dom";
 
 export function create_dom_environment() {
-    const browser_window = new Window({ url: "http://localhost", },);
+    const browser_window = new Window({ url: "http://localhost" });
     const original_properties = new Map();
 
     const names = [
@@ -15,7 +15,7 @@ export function create_dom_environment() {
         "customElements",
         "document",
         "requestAnimationFrame",
-        "window",
+        "window"
     ];
 
     for (const name of names) {
@@ -23,8 +23,8 @@ export function create_dom_environment() {
             name,
             Object.getOwnPropertyDescriptor(
                 globalThis,
-                name,
-            ),
+                name
+            )
         );
 
         const browser_member = name === "window" ? browser_window : browser_window[name];
@@ -35,8 +35,8 @@ export function create_dom_environment() {
             {
                 configurable: true,
                 writable: true,
-                value: name.endsWith("AnimationFrame",) ? browser_member.bind(browser_window,) : browser_member,
-            },
+                value: name.endsWith("AnimationFrame") ? browser_member.bind(browser_window) : browser_member
+            }
         );
     }
 
@@ -44,18 +44,18 @@ export function create_dom_environment() {
         await browser_window.happyDOM.abort();
         browser_window.close();
 
-        for (const [name, descriptor,] of original_properties) {
+        for (const [name, descriptor] of original_properties) {
             if (descriptor) {
                 Object.defineProperty(
                     globalThis,
                     name,
-                    descriptor,
+                    descriptor
                 );
             } else {
                 delete globalThis[name];
             }
         }
-    },);
+    });
 
     return browser_window;
 }

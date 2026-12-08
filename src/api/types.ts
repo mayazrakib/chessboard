@@ -1,8 +1,8 @@
-import type { Color, Move, Piece, PieceSymbol, Square, } from "chess.js";
+import type { Color, Move, Piece, PieceSymbol, Square } from "chess.js";
 
-import type { CustomizationOptions, ResolvedCustomization, } from "../configuration/options.js";
+import type { CustomizationOptions, ResolvedCustomization } from "../configuration/options.js";
 
-export type { Color, Move, Piece, PieceSymbol, Square, } from "chess.js";
+export type { Color, Move, Piece, PieceSymbol, Square } from "chess.js";
 
 export type Orientation = "white" | "black";
 
@@ -26,7 +26,7 @@ export type BoardMark = {
 
 export type PieceRenderer = (
     piece: Piece,
-    square: Square,
+    square: Square
 ) => Node | string;
 
 export type ChessboardOptions = CustomizationOptions & {

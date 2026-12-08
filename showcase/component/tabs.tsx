@@ -1,14 +1,14 @@
 "use client"
 
-import { Tabs, } from "@base-ui/react/tabs"
-import { type VariantProps, cva, } from "class-variance-authority"
-import { cn, } from "cn"
+import { Tabs } from "@base-ui/react/tabs"
+import { type VariantProps, cva } from "class-variance-authority"
+import { cn } from "cn"
 
 function ChessboardTabs({
     className,
     orientation = "horizontal",
     ...props
-}: Tabs.Root.Props,) {
+}: Tabs.Root.Props) {
     return (
         <Tabs.Root
             data-slot="tabs"
@@ -16,7 +16,7 @@ function ChessboardTabs({
             orientation={orientation}
             className={cn(
                 "group/tabs flex gap-2 data-horizontal:flex-col",
-                className,
+                className
             )}
             {...props}
         />
@@ -29,41 +29,41 @@ const TABS_LIST_VARIANTS = cva(
         "text-muted-foreground",
         "group-data-horizontal/tabs:h-8",
         "group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
-        "data-[variant=line]:rounded-none",
+        "data-[variant=line]:rounded-none"
     ],
     {
         variants: {
             variant: {
                 default: "bg-muted",
-                line: "gap-1 bg-transparent",
-            },
+                line: "gap-1 bg-transparent"
+            }
         },
 
         defaultVariants: {
-            variant: "default",
-        },
-    },
+            variant: "default"
+        }
+    }
 )
 
 function ChessboardTabsList({
     className,
     variant = "default",
     ...props
-}: Tabs.List.Props & VariantProps<typeof TABS_LIST_VARIANTS>,) {
+}: Tabs.List.Props & VariantProps<typeof TABS_LIST_VARIANTS>) {
     return (
         <Tabs.List
             data-slot="tabs-list"
             data-variant={variant}
             className={cn(
-                TABS_LIST_VARIANTS({ variant, },),
-                className,
+                TABS_LIST_VARIANTS({ variant }),
+                className
             )}
             {...props}
         />
     )
 }
 
-function ChessboardTabsTrigger({ className, ...props }: Tabs.Tab.Props,) {
+function ChessboardTabsTrigger({ className, ...props }: Tabs.Tab.Props) {
     return (
         <Tabs.Tab
             data-slot="tabs-trigger"
@@ -85,18 +85,18 @@ function ChessboardTabsTrigger({ className, ...props }: Tabs.Tab.Props,) {
                     "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
                     "group-data-[variant=line]/tabs-list:data-active:shadow-none",
                     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-                    "[&_svg:not([class*='size-'])]:size-4",
+                    "[&_svg:not([class*='size-'])]:size-4"
                 ],
                 [
                     "group-data-[variant=line]/tabs-list:bg-transparent",
                     "group-data-[variant=line]/tabs-list:data-active:bg-transparent",
                     "dark:group-data-[variant=line]/tabs-list:data-active:border-transparent",
-                    "dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+                    "dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent"
                 ],
                 [
                     "data-active:bg-background data-active:text-foreground",
                     "dark:data-active:border-input dark:data-active:bg-input/30",
-                    "dark:data-active:text-foreground",
+                    "dark:data-active:text-foreground"
                 ],
                 [
                     "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity",
@@ -105,22 +105,22 @@ function ChessboardTabsTrigger({ className, ...props }: Tabs.Tab.Props,) {
                     "group-data-horizontal/tabs:after:h-0.5",
                     "group-data-vertical/tabs:after:inset-y-0",
                     "group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5",
-                    "group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+                    "group-data-[variant=line]/tabs-list:data-active:after:opacity-100"
                 ],
-                className,
+                className
             )}
             {...props}
         />
     )
 }
 
-function ChessboardTabsContent({ className, ...props }: Tabs.Panel.Props,) {
+function ChessboardTabsContent({ className, ...props }: Tabs.Panel.Props) {
     return (
         <Tabs.Panel
             data-slot="tabs-content"
             className={cn(
                 "flex-1 text-sm outline-none",
-                className,
+                className
             )}
             {...props}
         />
@@ -132,5 +132,5 @@ export {
     ChessboardTabsContent as TabsContent,
     ChessboardTabsList as TabsList,
     ChessboardTabsTrigger as TabsTrigger,
-    TABS_LIST_VARIANTS,
+    TABS_LIST_VARIANTS
 }

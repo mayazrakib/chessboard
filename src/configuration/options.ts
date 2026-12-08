@@ -1,9 +1,9 @@
-import type { Color, Piece, PieceSymbol, Square, } from "chess.js";
+import type { Color, Piece, PieceSymbol, Square } from "chess.js";
 
-import type { ChessboardErrorDetail, ChessboardStatus, PromotionRequest, } from "../api/types.js";
-import type { BoardSound, } from "../media/audio.js";
+import type { ChessboardErrorDetail, ChessboardStatus, PromotionRequest } from "../api/types.js";
+import type { BoardSound } from "../media/audio.js";
 
-import { get_promotion_name, } from "../rendering/pieces.js";
+import { get_promotion_name } from "../rendering/pieces.js";
 
 export type PieceKey = `${Color}${PieceSymbol}`;
 
@@ -51,7 +51,7 @@ export type PieceOptions = {
 
     resolve_url: ((
         piece: Piece,
-        square: Square,
+        square: Square
     ) => string | null) | null;
 
     scale: number;
@@ -84,7 +84,7 @@ export type PromotionOptions = {
 
     request: ((
         request: PromotionRequest,
-        complete: (piece: "q" | "r" | "b" | "n" | null,) => void,
+        complete: (piece: "q" | "r" | "b" | "n" | null) => void
     ) => void) | null;
 };
 
@@ -107,19 +107,19 @@ export type BoardLabels = {
 
     format_material_label: (
         context: MaterialContext,
-        default_label: string,
+        default_label: string
     ) => string;
 
     format_capture: (
         color: Color,
         piece: PieceSymbol,
         count: number,
-        default_label: string,
+        default_label: string
     ) => string;
 
     format_advantage: (
         difference: number,
-        default_label: string,
+        default_label: string
     ) => string;
 
     format_square: (
@@ -128,15 +128,15 @@ export type BoardLabels = {
         is_selected: boolean,
         is_legal: boolean,
         is_check: boolean,
-        default_label: string,
+        default_label: string
     ) => string;
 
-    format_promotion: (piece: PieceSymbol,) => string;
-    format_material: (context: MaterialContext,) => string;
+    format_promotion: (piece: PieceSymbol) => string;
+    format_material: (context: MaterialContext) => string;
 
     format_error: (
         reason: ChessboardErrorDetail["reason"],
-        message: string,
+        message: string
     ) => string;
 };
 
@@ -148,9 +148,9 @@ export type SquareContext = {
 };
 
 export type BoardRenderers = {
-    square_overlay: ((context: SquareContext,) => Node | string | null) | null;
-    promotion_choice: ((piece: Piece,) => Node | string) | null;
-    material: ((context: MaterialContext,) => Node | string) | null;
+    square_overlay: ((context: SquareContext) => Node | string | null) | null;
+    promotion_choice: ((piece: Piece) => Node | string) | null;
+    material: ((context: MaterialContext) => Node | string) | null;
 };
 
 export type ResolvedCustomization = {
@@ -196,7 +196,7 @@ export const DEFAULT_LABELS: BoardLabels = {
 
     format_material_label: (
         context,
-        default_label,
+        default_label
     ) => {
         void context;
 
@@ -207,7 +207,7 @@ export const DEFAULT_LABELS: BoardLabels = {
         color,
         piece,
         count,
-        default_label,
+        default_label
     ) => {
         void color;
         void piece;
@@ -218,7 +218,7 @@ export const DEFAULT_LABELS: BoardLabels = {
 
     format_advantage: (
         difference,
-        default_label,
+        default_label
     ) => {
         void difference;
 
@@ -231,7 +231,7 @@ export const DEFAULT_LABELS: BoardLabels = {
         is_selected,
         is_legal,
         is_check,
-        default_label,
+        default_label
     ) => {
         void square;
         void piece;
@@ -242,23 +242,23 @@ export const DEFAULT_LABELS: BoardLabels = {
         return default_label;
     },
 
-    format_promotion: (piece,) => `Promote to ${get_promotion_name(piece,)}`,
-    format_material: (context,) => `${context.piece_count} pieces · ${context.points} ${context.points === 1 ? "pt" : "pts"}`,
+    format_promotion: (piece) => `Promote to ${get_promotion_name(piece)}`,
+    format_material: (context) => `${context.piece_count} pieces · ${context.points} ${context.points === 1 ? "pt" : "pts"}`,
 
     format_error: (
         reason,
-        message,
+        message
     ) => {
         void reason;
 
         return message;
-    },
+    }
 };
 
 const DEFAULT_CUSTOMIZATION: ResolvedCustomization = {
     accessibility: {
         announce_moves: false,
-        announce_annotations: false,
+        announce_annotations: false
     },
 
     interaction: {
@@ -271,15 +271,15 @@ const DEFAULT_CUSTOMIZATION: ResolvedCustomization = {
         drag_threshold_px: 5,
 
         keyboard_shortcuts: {
-            undo: ["ArrowLeft", "ArrowDown",],
-            redo: ["ArrowRight", "ArrowUp",],
-            cancel: ["Escape",],
-            activate: ["Enter", " ",],
-            left: ["Shift+ArrowLeft",],
-            right: ["Shift+ArrowRight",],
-            up: ["Shift+ArrowUp",],
-            down: ["Shift+ArrowDown",],
-        },
+            undo: ["ArrowLeft", "ArrowDown"],
+            redo: ["ArrowRight", "ArrowUp"],
+            cancel: ["Escape"],
+            activate: ["Enter", " "],
+            left: ["Shift+ArrowLeft"],
+            right: ["Shift+ArrowRight"],
+            up: ["Shift+ArrowUp"],
+            down: ["Shift+ArrowDown"]
+        }
     },
 
     annotations: {
@@ -288,14 +288,14 @@ const DEFAULT_CUSTOMIZATION: ResolvedCustomization = {
         default_color: "amber",
         arrow_width_squares: 0.18,
         arrow_head_width_squares: 0.44,
-        arrow_head_length_squares: 0.34,
+        arrow_head_length_squares: 0.34
     },
 
     pieces: {
         urls: {},
         resolve_url: null,
         scale: 1,
-        padding_px: 0,
+        padding_px: 0
     },
 
     sound: {
@@ -310,19 +310,19 @@ const DEFAULT_CUSTOMIZATION: ResolvedCustomization = {
             checkmate: true,
             draw: true,
             win: true,
-            lose: true,
+            lose: true
         },
 
         should_play_on_moves: true,
         should_play_on_history: true,
-        should_play_on_replay: true,
+        should_play_on_replay: true
     },
 
     promotion: {
         mode: "choose",
         default_piece: "q",
-        choices: ["q", "r", "b", "n",],
-        request: null,
+        choices: ["q", "r", "b", "n"],
+        request: null
     },
 
     labels: DEFAULT_LABELS,
@@ -330,17 +330,17 @@ const DEFAULT_CUSTOMIZATION: ResolvedCustomization = {
     renderers: {
         square_overlay: null,
         promotion_choice: null,
-        material: null,
-    },
+        material: null
+    }
 };
 
-function copy_configuration(input: unknown,): unknown {
-    if (Array.isArray(input,)) {
-        return input.map(copy_configuration,);
+function copy_configuration(input: unknown): unknown {
+    if (Array.isArray(input)) {
+        return input.map(copy_configuration);
     }
 
     if (input && typeof input === "object") {
-        return Object.fromEntries(Object.entries(input,).map(([key, entry,],) => [key, copy_configuration(entry,),],),);
+        return Object.fromEntries(Object.entries(input).map(([key, entry]) => [key, copy_configuration(entry)]));
     }
 
     return input;
@@ -358,37 +358,37 @@ function merge_configuration(
     changes: Record<
         string,
         unknown
-    >,
+    >
 ): Record<
     string,
     unknown
 > {
-    const merged = copy_configuration(current,) as Record<
+    const merged = copy_configuration(current) as Record<
         string,
         unknown
     >;
 
-    for (const [key, entry,] of Object.entries(changes,)) {
+    for (const [key, entry] of Object.entries(changes)) {
         if (!Object.hasOwn(
             defaults,
-            key,
+            key
         )) {
-            throw new TypeError(`Failed to configure the board: unknown setting ${key}.`,);
+            throw new TypeError(`Failed to configure the board: unknown setting ${key}.`);
         }
 
         const fallback = defaults[key];
 
         if (entry === undefined) {
-            merged[key] = copy_configuration(fallback,);
-        } else if (fallback && typeof fallback === "object" && !Array.isArray(fallback,)) {
-            if (!entry || typeof entry !== "object" || Array.isArray(entry,)) {
-                throw new TypeError(`Failed to configure the board: ${key} must be an object.`,);
+            merged[key] = copy_configuration(fallback);
+        } else if (fallback && typeof fallback === "object" && !Array.isArray(fallback)) {
+            if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+                throw new TypeError(`Failed to configure the board: ${key} must be an object.`);
             }
 
-            merged[key] = Object.keys(fallback,).length === 0
+            merged[key] = Object.keys(fallback).length === 0
                 ? {
                     ...(current[key] as object),
-                    ...entry,
+                    ...entry
                 }
                 : merge_configuration(
                     fallback as Record<
@@ -402,22 +402,22 @@ function merge_configuration(
                     entry as Record<
                         string,
                         unknown
-                    >,
+                    >
                 );
         } else {
             const is_nullable_color = key === "player_color" && (entry === "w" || entry === "b");
             const is_invalid_nullable = entry !== null && typeof entry !== "function" && !is_nullable_color;
-            const is_invalid_array = !Array.isArray(entry,) || entry.some((part,) => typeof part !== "string",);
+            const is_invalid_array = !Array.isArray(entry) || entry.some((part) => typeof part !== "string");
 
             const is_invalid = fallback === null ? is_invalid_nullable
-                : Array.isArray(fallback,) ? is_invalid_array
+                : Array.isArray(fallback) ? is_invalid_array
                     : typeof entry !== typeof fallback;
 
             if (is_invalid) {
-                throw new TypeError(`Failed to configure the board: ${key} has an invalid type.`,);
+                throw new TypeError(`Failed to configure the board: ${key} has an invalid type.`);
             }
 
-            merged[key] = copy_configuration(entry,);
+            merged[key] = copy_configuration(entry);
         }
     }
 
@@ -426,17 +426,17 @@ function merge_configuration(
 
 export function resolve_customization(
     changes: CustomizationOptions,
-    current: ResolvedCustomization = DEFAULT_CUSTOMIZATION,
+    current: ResolvedCustomization = DEFAULT_CUSTOMIZATION
 ): ResolvedCustomization {
     const selected: Record<
         string,
         unknown
     > = {};
 
-    for (const key of Object.keys(DEFAULT_CUSTOMIZATION,) as (keyof CustomizationOptions)[]) {
+    for (const key of Object.keys(DEFAULT_CUSTOMIZATION) as (keyof CustomizationOptions)[]) {
         if (Object.hasOwn(
             changes,
-            key,
+            key
         )) {
             selected[key] = changes[key];
         }
@@ -445,55 +445,55 @@ export function resolve_customization(
     const resolved = merge_configuration(
         DEFAULT_CUSTOMIZATION,
         current,
-        selected,
+        selected
     ) as ResolvedCustomization;
 
     const ranges = [
-        [resolved.interaction.drag_threshold_px, 0, 100,],
-        [resolved.pieces.scale, 0.1, 2,],
-        [resolved.pieces.padding_px, 0, 100,],
-        [resolved.sound.volume, 0, 1,],
-        [resolved.annotations.arrow_width_squares, 0.01, 1,],
-        [resolved.annotations.arrow_head_width_squares, 0.01, 1,],
-        [resolved.annotations.arrow_head_length_squares, 0.01, 1,],
+        [resolved.interaction.drag_threshold_px, 0, 100],
+        [resolved.pieces.scale, 0.1, 2],
+        [resolved.pieces.padding_px, 0, 100],
+        [resolved.sound.volume, 0, 1],
+        [resolved.annotations.arrow_width_squares, 0.01, 1],
+        [resolved.annotations.arrow_head_width_squares, 0.01, 1],
+        [resolved.annotations.arrow_head_length_squares, 0.01, 1]
     ];
 
-    if (ranges.some(([number, minimum, maximum,],) => !Number.isFinite(number,) || number! < minimum! || number! > maximum!,)) {
-        throw new RangeError("Failed to configure the board: a numeric setting is outside its supported range.",);
+    if (ranges.some(([number, minimum, maximum]) => !Number.isFinite(number) || number! < minimum! || number! > maximum!)) {
+        throw new RangeError("Failed to configure the board: a numeric setting is outside its supported range.");
     }
 
-    if (!["all", "user", "groups", "none",].includes(resolved.annotations.clear_on_left_click,) || !["amber", "blue", "green", "red",].includes(resolved.annotations.default_color,) || !["choose", "automatic", "external",].includes(resolved.promotion.mode,) || !["move", "annotate",].includes(resolved.interaction.touch_mode,)) {
-        throw new TypeError("Failed to configure the board: an option has an unsupported value.",);
+    if (!["all", "user", "groups", "none"].includes(resolved.annotations.clear_on_left_click) || !["amber", "blue", "green", "red"].includes(resolved.annotations.default_color) || !["choose", "automatic", "external"].includes(resolved.promotion.mode) || !["move", "annotate"].includes(resolved.interaction.touch_mode)) {
+        throw new TypeError("Failed to configure the board: an option has an unsupported value.");
     }
 
-    if (!resolved.promotion.choices.length || new Set(resolved.promotion.choices,).size !== resolved.promotion.choices.length || [...resolved.promotion.choices, resolved.promotion.default_piece,].some((piece,) => !["q", "r", "b", "n",].includes(piece,),)) {
-        throw new TypeError("Failed to configure promotion: choices must be unique legal promotion pieces.",);
+    if (!resolved.promotion.choices.length || new Set(resolved.promotion.choices).size !== resolved.promotion.choices.length || [...resolved.promotion.choices, resolved.promotion.default_piece].some((piece) => !["q", "r", "b", "n"].includes(piece))) {
+        throw new TypeError("Failed to configure promotion: choices must be unique legal promotion pieces.");
     }
 
-    if (resolved.promotion.mode === "automatic" && !resolved.promotion.choices.includes(resolved.promotion.default_piece,)) {
-        throw new TypeError("Failed to configure promotion: the automatic piece must appear in choices.",);
+    if (resolved.promotion.mode === "automatic" && !resolved.promotion.choices.includes(resolved.promotion.default_piece)) {
+        throw new TypeError("Failed to configure promotion: the automatic piece must appear in choices.");
     }
 
     if (resolved.promotion.mode === "external" && !resolved.promotion.request) {
-        throw new TypeError("Failed to configure promotion: external mode requires a request callback.",);
+        throw new TypeError("Failed to configure promotion: external mode requires a request callback.");
     }
 
     if (resolved.sound.player_color !== null && resolved.sound.player_color !== "w" && resolved.sound.player_color !== "b") {
-        throw new TypeError("Failed to configure sound: the player color must be w, b, or null.",);
+        throw new TypeError("Failed to configure sound: the player color must be w, b, or null.");
     }
 
-    for (const [key, url,] of Object.entries(resolved.pieces.urls,)) {
-        if (!/^[wb][pnbrqk]$/.test(key,) || (url !== undefined && (typeof url !== "string" || !url.trim()))) {
-            throw new TypeError("Failed to configure pieces: a piece key or URL is invalid.",);
+    for (const [key, url] of Object.entries(resolved.pieces.urls)) {
+        if (!/^[wb][pnbrqk]$/.test(key) || (url !== undefined && (typeof url !== "string" || !url.trim()))) {
+            throw new TypeError("Failed to configure pieces: a piece key or URL is invalid.");
         }
     }
 
-    for (const [key, url,] of Object.entries(resolved.sound.urls,)) {
+    for (const [key, url] of Object.entries(resolved.sound.urls)) {
         if (!Object.hasOwn(
             DEFAULT_CUSTOMIZATION.sound.enabled,
-            key,
+            key
         ) || (url !== null && url !== undefined && (typeof url !== "string" || !url.trim()))) {
-            throw new TypeError("Failed to configure sound: a sound name or URL is invalid.",);
+            throw new TypeError("Failed to configure sound: a sound name or URL is invalid.");
         }
     }
 
@@ -502,9 +502,9 @@ export function resolve_customization(
 
 export function matches_shortcut(
     event: KeyboardEvent,
-    bindings: readonly string[],
+    bindings: readonly string[]
 ): boolean {
     const pressed = `${event.ctrlKey ? "Control+" : ""}${event.altKey ? "Alt+" : ""}${event.metaKey ? "Meta+" : ""}${event.shiftKey ? "Shift+" : ""}${event.key}`;
 
-    return bindings.includes(pressed,);
+    return bindings.includes(pressed);
 }

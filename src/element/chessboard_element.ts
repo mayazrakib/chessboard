@@ -1,23 +1,23 @@
-import { type Color, DEFAULT_POSITION, type Move, type Piece, type PieceSymbol, type Square, } from "chess.js";
+import { type Color, DEFAULT_POSITION, type Move, type Piece, type PieceSymbol, type Square } from "chess.js";
 
-import type { Annotation, BoardMark, BoardSquare, BoardTheme, ChangeReason, ChangeSource, ChessboardAssets, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardOptions, ChessboardPositionDetail, ChessboardStatus, DragState, HistoryState, MoveInput, MoveRequest, PieceNode, PromotionRequest, ResolvedChessboardOptions, } from "../api/types.js";
+import type { Annotation, BoardMark, BoardSquare, BoardTheme, ChangeReason, ChangeSource, ChessboardAssets, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardOptions, ChessboardPositionDetail, ChessboardStatus, DragState, HistoryState, MoveInput, MoveRequest, PieceNode, PromotionRequest, ResolvedChessboardOptions } from "../api/types.js";
 
-import { type RulesGame, type RulesProvider, STANDARD_RULES_PROVIDER, } from "../chess/rules.js";
-import { format_uci_move, parse_uci_move, } from "../chess/uci.js";
-import { matches_shortcut, resolve_customization, } from "../configuration/options.js";
-import { validate_annotation, validate_options, } from "../configuration/validation.js";
-import { resolve_assets, } from "../infrastructure/assets.js";
-import { DRAG_RESPONSE_MS, DRAG_SCALE, DRAG_SCALE_THRESHOLD, MOVE_EASING, advance_drag_spring, create_move_keyframes, get_drag_tilt_degrees, } from "../interaction/motion.js";
-import { BoardAudio, type BoardSound, } from "../media/audio.js";
-import { render_material_rows, } from "../rendering/material.js";
-import { create_piece_art, get_piece_name, get_promotion_name, is_point_over_piece, } from "../rendering/pieces.js";
-import { BOARD_SIZE, DEFAULT_ANIMATION_DURATION_MS, DEFAULT_FRAME_DURATION_MS, DEFAULT_OPTIONS, DRAG_MAXIMUM_LAG_SQUARES, DRAG_OFFSET_SETTLE_THRESHOLD_PX, DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND, ERROR_OPERATIONS, FILES, HINT_DURATION_MS, LAST_FILE_INDEX, MAXIMUM_PREMOVES, PROMOTION_DURATION_MS, RETURN_DURATION_MS, STATE_DURATION_MS, SVG_NAMESPACE, THEMES, TILT_RESPONSE_TIME_CONSTANT, TILT_SETTLE_THRESHOLD_DEGREES, } from "./constants.js";
+import { type RulesGame, type RulesProvider, STANDARD_RULES_PROVIDER } from "../chess/rules.js";
+import { format_uci_move, parse_uci_move } from "../chess/uci.js";
+import { matches_shortcut, resolve_customization } from "../configuration/options.js";
+import { validate_annotation, validate_options } from "../configuration/validation.js";
+import { resolve_assets } from "../infrastructure/assets.js";
+import { DRAG_RESPONSE_MS, DRAG_SCALE, DRAG_SCALE_THRESHOLD, MOVE_EASING, advance_drag_spring, create_move_keyframes, get_drag_tilt_degrees } from "../interaction/motion.js";
+import { BoardAudio, type BoardSound } from "../media/audio.js";
+import { render_material_rows } from "../rendering/material.js";
+import { create_piece_art, get_piece_name, get_promotion_name, is_point_over_piece } from "../rendering/pieces.js";
+import { BOARD_SIZE, DEFAULT_ANIMATION_DURATION_MS, DEFAULT_FRAME_DURATION_MS, DEFAULT_OPTIONS, DRAG_MAXIMUM_LAG_SQUARES, DRAG_OFFSET_SETTLE_THRESHOLD_PX, DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND, ERROR_OPERATIONS, FILES, HINT_DURATION_MS, LAST_FILE_INDEX, MAXIMUM_PREMOVES, PROMOTION_DURATION_MS, RETURN_DURATION_MS, STATE_DURATION_MS, SVG_NAMESPACE, THEMES, TILT_RESPONSE_TIME_CONSTANT, TILT_SETTLE_THRESHOLD_DEGREES } from "./constants.js";
 
 const HtmlElementBase = (globalThis.HTMLElement ?? class { }) as typeof HTMLElement;
 
 export class ChessboardElement extends HtmlElementBase {
     static get observedAttributes(): string[] {
-        return ["fen", "orientation", "readonly", "coordinates", "theme",];
+        return ["fen", "orientation", "readonly", "coordinates", "theme"];
     }
 
     private revision = 0;
@@ -28,16 +28,16 @@ export class ChessboardElement extends HtmlElementBase {
     private change_context: ChessboardChangeDetail = {
         revision: 0,
         reason: "position loaded",
-        source: "system",
+        source: "system"
     };
 
-    private assets = resolve_assets({},);
-    private readonly stylesheet = document.createElement("link",);
+    private assets = resolve_assets({});
+    private readonly stylesheet = document.createElement("link");
     private stylesheet_state: "pending" | "loaded" | "failed" = "pending";
 
     private readonly ready_waiters: {
         resolve: () => void;
-        reject: (error: Error,) => void;
+        reject: (error: Error) => void;
     }[] = [];
 
     private readonly active_animations = new Set<Animation>();
@@ -69,7 +69,7 @@ export class ChessboardElement extends HtmlElementBase {
         PieceSymbol[]
     > = {
             w: [],
-            b: [],
+            b: []
         };
 
     private material_revision = -1;
@@ -96,28 +96,28 @@ export class ChessboardElement extends HtmlElementBase {
     >();
 
     private readonly redo_moves: MoveInput[] = [];
-    private readonly shadow = this.attachShadow({ mode: "open", },);
-    private readonly board_surface = document.createElement("div",);
-    private readonly celebration_layer = document.createElement("div",);
-    private readonly announcer = document.createElement("div",);
+    private readonly shadow = this.attachShadow({ mode: "open" });
+    private readonly board_surface = document.createElement("div");
+    private readonly celebration_layer = document.createElement("div");
+    private readonly announcer = document.createElement("div");
     private announcement_sequence = 0;
     private is_checkmate_displayed = false;
 
     private readonly material_rows = {
-        w: document.createElement("div",),
-        b: document.createElement("div",),
+        w: document.createElement("div"),
+        b: document.createElement("div")
     };
 
-    private readonly board = document.createElement("div",);
+    private readonly board = document.createElement("div");
 
     private readonly shape_layer = document.createElementNS(
         SVG_NAMESPACE,
-        "svg",
+        "svg"
     );
 
-    private readonly promotion_layer = document.createElement("div",);
-    private customization = resolve_customization({},);
-    private options: ChessboardOptions = { ...DEFAULT_OPTIONS, };
+    private readonly promotion_layer = document.createElement("div");
+    private customization = resolve_customization({});
+    private options: ChessboardOptions = { ...DEFAULT_OPTIONS };
     private marks: BoardMark[] = [];
     private selected_square: Square | null = null;
     private focused_square: Square = "e2";
@@ -167,10 +167,10 @@ export class ChessboardElement extends HtmlElementBase {
 
     private readonly audio = new BoardAudio(
         this.ownerDocument,
-        (error,) => this.emit_error(
+        (error) => this.emit_error(
             "audio_failed",
-            error,
-        ),
+            error
+        )
     );
 
     constructor() {
@@ -184,19 +184,19 @@ export class ChessboardElement extends HtmlElementBase {
             () => {
                 this.stylesheet_state = "loaded";
                 this.schedule_ready_state();
-            },
+            }
         );
 
         stylesheet.addEventListener(
             "error",
             () => {
                 this.stylesheet_state = "failed";
-                const error = new Error("Failed to load the chessboard stylesheet.",);
+                const error = new Error("Failed to load the chessboard stylesheet.");
 
-                for (const waiter of this.ready_waiters.splice(0,)) {
-                    waiter.reject(error,);
+                for (const waiter of this.ready_waiters.splice(0)) {
+                    waiter.reject(error);
                 }
-            },
+            }
         );
 
         if (this.assets.stylesheet_url === null) {
@@ -209,79 +209,79 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.board.setAttribute(
             "part",
-            "board",
+            "board"
         );
 
         this.board.setAttribute(
             "role",
-            "grid",
+            "grid"
         );
 
         this.board.setAttribute(
             "aria-label",
-            "Chessboard",
+            "Chessboard"
         );
 
-        this.shape_layer.classList.add("shapes",);
+        this.shape_layer.classList.add("shapes");
 
         this.shape_layer.setAttribute(
             "part",
-            "annotations",
+            "annotations"
         );
 
         this.shape_layer.setAttribute(
             "viewBox",
-            "0 0 8 8",
+            "0 0 8 8"
         );
 
         this.shape_layer.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         this.promotion_layer.className = "promotion_layer";
 
         this.promotion_layer.setAttribute(
             "part",
-            "promotion-layer",
+            "promotion-layer"
         );
 
         this.board_surface.className = "board_surface";
 
         this.board_surface.setAttribute(
             "part",
-            "board-surface",
+            "board-surface"
         );
 
         this.celebration_layer.className = "celebration_layer";
 
         this.celebration_layer.setAttribute(
             "aria-hidden",
-            "true",
+            "true"
         );
 
         this.announcer.className = "visually_hidden";
 
         this.announcer.setAttribute(
             "role",
-            "status",
+            "status"
         );
 
         this.announcer.setAttribute(
             "aria-live",
-            "polite",
+            "polite"
         );
 
         this.announcer.setAttribute(
             "aria-atomic",
-            "true",
+            "true"
         );
 
         this.board_surface.append(
             this.board,
             this.shape_layer,
             this.promotion_layer,
-            this.celebration_layer,
+            this.celebration_layer
         );
 
         this.shadow.append(
@@ -289,42 +289,42 @@ export class ChessboardElement extends HtmlElementBase {
             this.material_rows.b,
             this.board_surface,
             this.material_rows.w,
-            this.announcer,
+            this.announcer
         );
 
         this.addEventListener(
             "pointerdown",
-            this.handle_pointer_down,
+            this.handle_pointer_down
         );
 
         this.addEventListener(
             "pointermove",
-            this.handle_pointer_move,
+            this.handle_pointer_move
         );
 
         this.addEventListener(
             "pointerup",
-            this.handle_pointer_up,
+            this.handle_pointer_up
         );
 
         this.addEventListener(
             "pointercancel",
-            this.handle_pointer_cancel,
+            this.handle_pointer_cancel
         );
 
         this.board.addEventListener(
             "lostpointercapture",
-            this.handle_pointer_cancel,
+            this.handle_pointer_cancel
         );
 
         this.addEventListener(
             "keydown",
-            this.handle_key_down,
+            this.handle_key_down
         );
 
         this.addEventListener(
             "contextmenu",
-            this.handle_context_menu,
+            this.handle_context_menu
         );
     }
 
@@ -340,12 +340,12 @@ export class ChessboardElement extends HtmlElementBase {
         this.ownerDocument.addEventListener(
             "scroll",
             this.invalidate_drag_geometry,
-            true,
+            true
         );
 
         this.ownerDocument.defaultView?.addEventListener(
             "resize",
-            this.invalidate_drag_geometry,
+            this.invalidate_drag_geometry
         );
 
         if (this.stylesheet.sheet || this.stylesheet_state === "loaded") {
@@ -357,9 +357,9 @@ export class ChessboardElement extends HtmlElementBase {
             this.resize_observer = new ResizeObserver(() => {
                 this.cancel_piece_animations();
                 this.invalidate_drag_geometry();
-            },);
+            });
 
-            this.resize_observer.observe(this.board,);
+            this.resize_observer.observe(this.board);
         }
     }
 
@@ -369,28 +369,28 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (this.ready_frame_id !== null) {
-            cancelAnimationFrame(this.ready_frame_id,);
+            cancelAnimationFrame(this.ready_frame_id);
         }
 
         this.ready_frame_id = requestAnimationFrame(() => {
             this.ready_frame_id = requestAnimationFrame(() => {
                 this.ready_frame_id = null;
-                this.board.classList.add("ready",);
+                this.board.classList.add("ready");
 
-                for (const waiter of this.ready_waiters.splice(0,)) {
+                for (const waiter of this.ready_waiters.splice(0)) {
                     waiter.resolve();
                 }
 
                 this.dispatchEvent(new CustomEvent(
                     "chessboard:ready",
                     {
-                        detail: { revision: this.revision, },
+                        detail: { revision: this.revision },
                         bubbles: true,
-                        composed: true,
-                    },
-                ),);
-            },);
-        },);
+                        composed: true
+                    }
+                ));
+            });
+        });
     }
 
     disconnectedCallback(): void {
@@ -399,22 +399,22 @@ export class ChessboardElement extends HtmlElementBase {
         this.announcer.textContent = "";
         this.celebration_layer.replaceChildren();
         this.is_checkmate_displayed = false;
-        this.board.classList.remove("ready",);
-        this.end_move_request("rejected",);
+        this.board.classList.remove("ready");
+        this.end_move_request("rejected");
 
         this.ownerDocument.removeEventListener(
             "scroll",
             this.invalidate_drag_geometry,
-            true,
+            true
         );
 
         this.ownerDocument.defaultView?.removeEventListener(
             "resize",
-            this.invalidate_drag_geometry,
+            this.invalidate_drag_geometry
         );
 
         if (this.ready_frame_id !== null) {
-            cancelAnimationFrame(this.ready_frame_id,);
+            cancelAnimationFrame(this.ready_frame_id);
             this.ready_frame_id = null;
         }
 
@@ -428,56 +428,56 @@ export class ChessboardElement extends HtmlElementBase {
     attributeChangedCallback(
         name: string,
         old_value: string | null,
-        new_value: string | null,
+        new_value: string | null
     ): void {
         if (!this.is_ready || old_value === new_value) {
             return;
         }
 
         if (name === "fen" && new_value) {
-            this.set_position(new_value,);
+            this.set_position(new_value);
         }
 
         if (name === "orientation" && (new_value === "white" || new_value === "black")) {
-            this.set_options({ orientation: new_value, },);
+            this.set_options({ orientation: new_value });
         }
 
         if (name === "readonly") {
-            this.set_options({ interactive: new_value === null, },);
+            this.set_options({ interactive: new_value === null });
         }
 
         if (name === "coordinates") {
-            this.set_options({ show_coordinates: new_value !== "false", },);
+            this.set_options({ show_coordinates: new_value !== "false" });
         }
 
         if (name === "theme") {
-            this.set_options({ theme: new_value && THEMES.includes(new_value as BoardTheme,) ? new_value as BoardTheme : "brown", },);
+            this.set_options({ theme: new_value && THEMES.includes(new_value as BoardTheme) ? new_value as BoardTheme : "brown" });
         }
     }
 
     when_ready(): Promise<void> {
         if (this.stylesheet_state === "failed") {
-            return Promise.reject(new Error("Failed to load the chessboard stylesheet.",),);
+            return Promise.reject(new Error("Failed to load the chessboard stylesheet."));
         }
 
-        if (this.isConnected && this.board.classList.contains("ready",)) {
+        if (this.isConnected && this.board.classList.contains("ready")) {
             return Promise.resolve();
         }
 
         return new Promise((
             resolve,
-            reject,
+            reject
         ) => {
             this.ready_waiters.push({
                 resolve,
-                reject,
-            },);
-        },);
+                reject
+            });
+        });
     }
 
     async when_animation_complete(): Promise<void> {
         while (this.active_animations.size > 0) {
-            await Promise.allSettled([...this.active_animations,].map((animation,) => animation.finished,),);
+            await Promise.allSettled([...this.active_animations].map((animation) => animation.finished));
         }
     }
 
@@ -490,39 +490,39 @@ export class ChessboardElement extends HtmlElementBase {
             index: this.recorded_moves.length,
             length: this.recorded_moves.length + this.redo_moves.length,
             can_undo: this.recorded_moves.length > 0,
-            can_redo: this.redo_moves.length > 0,
+            can_redo: this.redo_moves.length > 0
         };
     }
 
     get_pending_move(): MoveRequest | null {
         return this.pending_request ? {
             ...this.pending_request,
-            input: { ...this.pending_request.input, },
+            input: { ...this.pending_request.input }
         } : null;
     }
 
     request_move(
         input: MoveInput,
-        source: ChangeSource = "api",
+        source: ChangeSource = "api"
     ): MoveRequest | null {
-        const legal_move = this.get_legal_moves(input.from,).find((move,) => move.to === input.to && move.promotion === input.promotion,);
+        const legal_move = this.get_legal_moves(input.from).find((move) => move.to === input.to && move.promotion === input.promotion);
 
         if (!legal_move) {
             this.emit_error(
                 "illegal_move",
-                new Error("The requested move is not legal in this position.",),
+                new Error("The requested move is not legal in this position.")
             );
 
             return null;
         }
 
-        this.end_move_request("rejected",);
+        this.end_move_request("rejected");
 
         const request: MoveRequest = {
             id: ++this.request_sequence,
             revision: this.revision,
-            input: { ...input, },
-            source,
+            input: { ...input },
+            source
         };
 
         this.pending_request = request;
@@ -541,14 +541,14 @@ export class ChessboardElement extends HtmlElementBase {
                 detail: this.get_pending_move()!,
                 bubbles: true,
                 composed: true,
-                cancelable: true,
-            },
+                cancelable: true
+            }
         );
 
-        this.dispatchEvent(event,);
+        this.dispatchEvent(event);
 
         if (this.pending_request?.id === request.id && this.options.move_mode === "automatic" && !event.defaultPrevented) {
-            this.commit_move(request.id,);
+            this.commit_move(request.id);
         } else if (this.pending_request?.id === request.id) {
             this.move_origin = null;
 
@@ -559,11 +559,11 @@ export class ChessboardElement extends HtmlElementBase {
 
         return {
             ...request,
-            input: { ...request.input, },
+            input: { ...request.input }
         };
     }
 
-    commit_move(request_id: number,): Move | null {
+    commit_move(request_id: number): Move | null {
         const request = this.pending_request;
 
         if (!request || request.id !== request_id) {
@@ -571,7 +571,7 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (request.revision !== this.revision) {
-            this.end_move_request("stale",);
+            this.end_move_request("stale");
 
             return null;
         }
@@ -580,49 +580,49 @@ export class ChessboardElement extends HtmlElementBase {
 
         const move = this.apply_move(
             request.input,
-            request.source,
+            request.source
         );
 
         this.emit_request_end(
             request,
-            move ? "committed" : "rejected",
+            move ? "committed" : "rejected"
         );
 
         return move;
     }
 
-    reject_move(request_id: number,): boolean {
+    reject_move(request_id: number): boolean {
         if (this.pending_request?.id !== request_id) {
             return false;
         }
 
-        this.end_move_request("rejected",);
+        this.end_move_request("rejected");
 
         return true;
     }
 
     get_assets(): Required<ChessboardAssets> {
-        return { ...this.assets, };
+        return { ...this.assets };
     }
 
-    set_assets(assets: ChessboardAssets,): void {
+    set_assets(assets: ChessboardAssets): void {
         const previous_stylesheet = this.assets.stylesheet_url;
 
         const resolved_assets = resolve_assets({
             ...this.assets,
-            ...assets,
-        },);
+            ...assets
+        });
 
         this.reset_interaction();
         this.cancel_piece_animations();
         this.assets = resolved_assets;
 
         if (previous_stylesheet !== this.assets.stylesheet_url) {
-            this.board.classList.remove("ready",);
+            this.board.classList.remove("ready");
             this.stylesheet_state = this.assets.stylesheet_url === null ? "loaded" : "pending";
 
             if (this.assets.stylesheet_url === null) {
-                this.stylesheet.removeAttribute("href",);
+                this.stylesheet.removeAttribute("href");
                 this.schedule_ready_state();
             } else {
                 this.stylesheet.href = this.assets.stylesheet_url;
@@ -638,7 +638,7 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.emit_change(
             "assets changed",
-            "api",
+            "api"
         );
     }
 
@@ -653,14 +653,14 @@ export class ChessboardElement extends HtmlElementBase {
     }
 
     get_uci_moves(): string[] {
-        return this.recorded_moves.map(format_uci_move,);
+        return this.recorded_moves.map(format_uci_move);
     }
 
     get_uci_position(): string {
         const history = this.recorded_moves;
         const initial_position = history[0]?.before ?? this.game.fen();
         const position = initial_position === DEFAULT_POSITION ? "position startpos" : `position fen ${initial_position}`;
-        const moves = history.map(format_uci_move,).join(" ",);
+        const moves = history.map(format_uci_move).join(" ");
 
         return moves ? `${position} moves ${moves}` : position;
     }
@@ -676,41 +676,41 @@ export class ChessboardElement extends HtmlElementBase {
             is_checkmate: this.game.isCheckmate(),
             is_stalemate: this.game.isStalemate(),
             is_draw: this.game.isDraw(),
-            is_game_over: this.game.isGameOver(),
+            is_game_over: this.game.isGameOver()
         };
 
-        return { ...this.cached_status, };
+        return { ...this.cached_status };
     }
 
-    get_legal_moves(square?: Square,): Move[] {
+    get_legal_moves(square?: Square): Move[] {
         if (!square) {
-            return this.game.moves({ verbose: true, },);
+            return this.game.moves({ verbose: true });
         }
 
-        let moves = this.legal_moves_cache.get(square,);
+        let moves = this.legal_moves_cache.get(square);
 
         if (!moves) {
             moves = this.game.moves({
                 square,
-                verbose: true,
-            },);
+                verbose: true
+            });
 
             this.legal_moves_cache.set(
                 square,
-                moves,
+                moves
             );
         }
 
-        return moves.map((move,) => Object.assign(
-            Object.create(Object.getPrototypeOf(move,),),
-            move,
-        ),);
+        return moves.map((move) => Object.assign(
+            Object.create(Object.getPrototypeOf(move)),
+            move
+        ));
     }
 
     reset_options(): void {
         this.set_options({
             ...DEFAULT_OPTIONS,
-            assets: resolve_assets({},),
+            assets: resolve_assets({}),
             piece_renderer: undefined,
             premove_color: undefined,
             accessibility: undefined,
@@ -720,8 +720,8 @@ export class ChessboardElement extends HtmlElementBase {
             sound: undefined,
             promotion: undefined,
             labels: undefined,
-            renderers: undefined,
-        },);
+            renderers: undefined
+        });
     }
 
     get_options(): ResolvedChessboardOptions {
@@ -731,10 +731,10 @@ export class ChessboardElement extends HtmlElementBase {
 
             ...resolve_customization(
                 {},
-                this.customization,
+                this.customization
             ),
 
-            assets: this.get_assets(),
+            assets: this.get_assets()
         };
     }
 
@@ -742,25 +742,25 @@ export class ChessboardElement extends HtmlElementBase {
         return this.options.is_muted ?? false;
     }
 
-    set_muted(is_muted: boolean,): void {
-        this.set_options({ is_muted, },);
+    set_muted(is_muted: boolean): void {
+        this.set_options({ is_muted });
     }
 
     play_sound(
         sound: BoardSound,
-        category: "moves" | "history" | "replay" = "moves",
+        category: "moves" | "history" | "replay" = "moves"
     ): void {
         const settings = this.customization.sound;
 
-        if (!["moves", "history", "replay",].includes(category,)) {
-            throw new TypeError("Failed to play sound: the operation category is unsupported.",);
+        if (!["moves", "history", "replay"].includes(category)) {
+            throw new TypeError("Failed to play sound: the operation category is unsupported.");
         }
 
         if (!Object.hasOwn(
             settings.enabled,
-            sound,
+            sound
         )) {
-            throw new TypeError("Failed to play sound: the sound name is unsupported.",);
+            throw new TypeError("Failed to play sound: the sound name is unsupported.");
         }
 
         if (!this.is_muted() && settings.enabled[sound] && settings[`should_play_on_${category}`]) {
@@ -768,8 +768,8 @@ export class ChessboardElement extends HtmlElementBase {
                 sound,
                 {
                     volume: settings.volume,
-                    url: settings.urls[sound],
-                },
+                    url: settings.urls[sound]
+                }
             );
         }
     }
@@ -779,7 +779,7 @@ export class ChessboardElement extends HtmlElementBase {
             Move,
             "captured"
         >,
-        category: "moves" | "history" | "replay" = "moves",
+        category: "moves" | "history" | "replay" = "moves"
     ): void {
         const status = this.get_status();
         const player_color = this.customization.sound.player_color;
@@ -791,21 +791,21 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.play_sound(
             sound,
-            category,
+            category
         );
     }
 
     get_marks(): BoardMark[] {
-        return this.marks.map((mark,) => ({ ...mark, }),);
+        return this.marks.map((mark) => ({ ...mark }));
     }
 
     get_premove(): MoveInput | null {
-        return this.premove ? { ...this.premove, } : null;
+        return this.premove ? { ...this.premove } : null;
     }
 
     set_premove(
         input: MoveInput | null,
-        source: ChangeSource = "api",
+        source: ChangeSource = "api"
     ): boolean {
         let piece: Piece | undefined;
 
@@ -815,20 +815,20 @@ export class ChessboardElement extends HtmlElementBase {
 
         if (input) {
             const position = this.get_premove_position();
-            piece = position.get(input.from,);
+            piece = position.get(input.from);
 
-            const target = position.get(input.to,);
+            const target = position.get(input.to);
 
             if (!piece || piece.color === this.game.turn() || target?.color === piece.color || input.from === input.to || this.premoves.length >= MAXIMUM_PREMOVES) {
                 return false;
             }
 
-            const legal_moves = this.get_premove_game(piece.color,).moves({
+            const legal_moves = this.get_premove_game(piece.color).moves({
                 square: input.from,
-                verbose: true,
-            },);
+                verbose: true
+            });
 
-            if (!legal_moves.some((move,) => move.to === input.to && (move.promotion ? move.promotion === (input.promotion ?? "q") : !input.promotion),)) {
+            if (!legal_moves.some((move) => move.to === input.to && (move.promotion ? move.promotion === (input.promotion ?? "q") : !input.promotion))) {
                 return false;
             }
 
@@ -839,29 +839,29 @@ export class ChessboardElement extends HtmlElementBase {
             }
         }
 
-        this.premoves = input ? [...this.premoves, { ...input, },] : [];
+        this.premoves = input ? [...this.premoves, { ...input }] : [];
         this.queued_premove_color = piece?.color ?? null;
-        this.publish_premoves(source,);
+        this.publish_premoves(source);
 
         return true;
     }
 
     get_premoves(): MoveInput[] {
-        return this.premoves.map((input,) => ({ ...input, }),);
+        return this.premoves.map((input) => ({ ...input }));
     }
 
-    cancel_premove(source: ChangeSource = "api",): boolean {
+    cancel_premove(source: ChangeSource = "api"): boolean {
         if (!this.premoves.length) {
             return false;
         }
 
         this.premoves.pop();
-        this.publish_premoves(source,);
+        this.publish_premoves(source);
 
         return true;
     }
 
-    private publish_premoves(source: ChangeSource,): void {
+    private publish_premoves(source: ChangeSource): void {
         if (!this.premoves.length) {
             this.queued_premove_color = null;
         }
@@ -873,28 +873,28 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail: this.get_premove(),
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
 
         this.emit_change(
             "premove changed",
-            source,
+            source
         );
     }
 
-    private get_premove_game(color: Color,): RulesGame {
+    private get_premove_game(color: Color): RulesGame {
         let game = this.game;
 
         const set_turn = (): void => {
-            const fields = game.fen().split(" ",);
+            const fields = game.fen().split(" ");
 
             if (game.turn() !== color) {
                 fields[1] = color;
                 fields[3] = "-";
             }
 
-            game = this.create_game(fields.join(" ",),);
+            game = this.create_game(fields.join(" "));
         };
 
         set_turn();
@@ -902,8 +902,8 @@ export class ChessboardElement extends HtmlElementBase {
         for (const input of this.premoves) {
             const move = game.moves({
                 square: input.from,
-                verbose: true,
-            },).find((candidate,) => candidate.to === input.to && (!candidate.promotion || candidate.promotion === (input.promotion ?? "q")),);
+                verbose: true
+            }).find((candidate) => candidate.to === input.to && (!candidate.promotion || candidate.promotion === (input.promotion ?? "q")));
 
             if (!move) {
                 break;
@@ -912,8 +912,8 @@ export class ChessboardElement extends HtmlElementBase {
             game.move({
                 from: move.from,
                 to: move.to,
-                promotion: move.promotion,
-            },);
+                promotion: move.promotion
+            });
 
             set_turn();
         }
@@ -931,7 +931,7 @@ export class ChessboardElement extends HtmlElementBase {
         >();
 
         const game = this.premoves.length && this.queued_premove_color && this.queued_premove_color !== this.game.turn()
-            ? this.get_premove_game(this.queued_premove_color,)
+            ? this.get_premove_game(this.queued_premove_color)
             : this.game;
 
         for (const row of game.board()) {
@@ -939,7 +939,7 @@ export class ChessboardElement extends HtmlElementBase {
                 if (piece) {
                     position.set(
                         piece.square,
-                        piece,
+                        piece
                     );
                 }
             }
@@ -948,19 +948,19 @@ export class ChessboardElement extends HtmlElementBase {
         return position;
     }
 
-    set_options(options: ChessboardOptions,): void {
-        validate_options(options,);
+    set_options(options: ChessboardOptions): void {
+        validate_options(options);
 
         const customization = resolve_customization(
             options,
-            this.customization,
+            this.customization
         );
 
         const previous_options = this.options;
-        const should_restore_position = Boolean(this.promotion_request || this.drag_state || (options.animation_duration === 0 && this.selected_square),);
+        const should_restore_position = Boolean(this.promotion_request || this.drag_state || (options.animation_duration === 0 && this.selected_square));
 
         if (options.move_mode && options.move_mode !== previous_options.move_mode) {
-            this.end_move_request("rejected",);
+            this.end_move_request("rejected");
         }
 
         if (this.promotion_request || this.drag_state) {
@@ -968,7 +968,7 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (this.premove && "premove_color" in options && options.premove_color !== this.options.premove_color) {
-            this.set_premove(null,);
+            this.set_premove(null);
         }
 
         if ((options.orientation && options.orientation !== this.options.orientation) || options.animation_duration === 0 || (options.quality_profile && options.quality_profile !== this.options.quality_profile)) {
@@ -978,44 +978,44 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.options = {
             ...this.options,
-            ...options,
+            ...options
         };
 
         this.customization = customization;
 
         if (!customization.interaction.can_premove && this.premove) {
-            this.set_premove(null,);
+            this.set_premove(null);
         }
 
         this.board.setAttribute(
             "aria-label",
-            customization.labels.board,
+            customization.labels.board
         );
 
         this.board.style.setProperty(
             "--chessboard-piece-scale",
-            String(customization.pieces.scale,),
+            String(customization.pieces.scale)
         );
 
         this.board.style.setProperty(
             "--chessboard-piece-padding",
-            `${customization.pieces.padding_px}px`,
+            `${customization.pieces.padding_px}px`
         );
 
-        for (const key of Object.keys(DEFAULT_OPTIONS,) as (keyof typeof DEFAULT_OPTIONS)[]) {
+        for (const key of Object.keys(DEFAULT_OPTIONS) as (keyof typeof DEFAULT_OPTIONS)[]) {
             if (this.options[key] === undefined) {
                 Object.assign(
                     this.options,
-                    { [key]: DEFAULT_OPTIONS[key], },
+                    { [key]: DEFAULT_OPTIONS[key] }
                 );
             }
         }
 
         const duration_ms = this.options.animation_duration;
 
-        this.options.animation_duration = typeof duration_ms === "number" && Number.isFinite(duration_ms,) ? Math.max(
+        this.options.animation_duration = typeof duration_ms === "number" && Number.isFinite(duration_ms) ? Math.max(
             0,
-            duration_ms,
+            duration_ms
         ) : DEFAULT_OPTIONS.animation_duration;
 
         if (this.options.is_muted) {
@@ -1023,13 +1023,13 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (options.assets) {
-            this.set_assets(options.assets,);
+            this.set_assets(options.assets);
         }
 
-        if (options.theme && this.getAttribute("theme",) !== options.theme) {
+        if (options.theme && this.getAttribute("theme") !== options.theme) {
             this.setAttribute(
                 "theme",
-                options.theme,
+                options.theme
             );
         }
 
@@ -1045,8 +1045,8 @@ export class ChessboardElement extends HtmlElementBase {
             }
         }
 
-        const has_changed = (keys: (keyof ChessboardOptions)[],): boolean => keys.some((key,) => key in options && options[key] !== previous_options[key],);
-        const has_customization = ["accessibility", "interaction", "annotations", "pieces", "sound", "promotion", "labels", "renderers",].some((key,) => key in options,);
+        const has_changed = (keys: (keyof ChessboardOptions)[]): boolean => keys.some((key) => key in options && options[key] !== previous_options[key]);
+        const has_customization = ["accessibility", "interaction", "annotations", "pieces", "sound", "promotion", "labels", "renderers"].some((key) => key in options);
 
         if (has_customization) {
             this.square_signatures.clear();
@@ -1056,64 +1056,64 @@ export class ChessboardElement extends HtmlElementBase {
         if (should_restore_position || "piece_renderer" in options || has_customization) {
             this.render_position();
         } else {
-            if (has_changed(["orientation", "interactive", "show_coordinates", "show_legal_moves", "show_last_move", "premove_color", "playable_color",],)) {
+            if (has_changed(["orientation", "interactive", "show_coordinates", "show_legal_moves", "show_last_move", "premove_color", "playable_color"])) {
                 this.render_squares();
             }
 
-            if (has_changed(["orientation", "show_captured_pieces", "captured_piece_display",],)) {
+            if (has_changed(["orientation", "show_captured_pieces", "captured_piece_display"])) {
                 this.render_material();
             }
         }
 
-        if (has_changed(["orientation",],) || has_customization) {
+        if (has_changed(["orientation"]) || has_customization) {
             this.render_shapes();
         }
 
-        if (has_changed(["quality_profile",],)) {
+        if (has_changed(["quality_profile"])) {
             this.is_checkmate_displayed = false;
             this.update_celebration();
         }
 
         this.emit_change(
             "options changed",
-            "api",
+            "api"
         );
     }
 
-    create_game(fen?: string,): RulesGame {
-        return this.rules_provider.create_game(fen,);
+    create_game(fen?: string): RulesGame {
+        return this.rules_provider.create_game(fen);
     }
 
     set_rules_provider(
         provider: RulesProvider = STANDARD_RULES_PROVIDER,
-        fen: string = this.get_position(),
+        fen: string = this.get_position()
     ): void {
         if (!provider || typeof provider.create_game !== "function") {
-            throw new TypeError("Failed to configure rules: a game factory is required.",);
+            throw new TypeError("Failed to configure rules: a game factory is required.");
         }
 
-        const game = provider.create_game(fen,);
+        const game = provider.create_game(fen);
 
-        for (const name of ["board", "fen", "get", "getHeaders", "history", "isCheck", "isCheckmate", "isDraw", "isGameOver", "isStalemate", "loadPgn", "move", "moves", "pgn", "turn", "undo",] as const) {
+        for (const name of ["board", "fen", "get", "getHeaders", "history", "isCheck", "isCheckmate", "isDraw", "isGameOver", "isStalemate", "loadPgn", "move", "moves", "pgn", "turn", "undo"] as const) {
             if (!game || typeof game[name] !== "function") {
-                throw new TypeError(`Failed to configure rules: the game requires ${name}.`,);
+                throw new TypeError(`Failed to configure rules: the game requires ${name}.`);
             }
         }
 
         game.board();
         game.fen();
         this.cancel_piece_animations();
-        this.rules_provider = { create_game: provider.create_game.bind(provider,), };
+        this.rules_provider = { create_game: provider.create_game.bind(provider) };
         this.game = game;
 
         this.begin_position_change(
             "position loaded",
-            "api",
+            "api"
         );
 
         this.cached_pgn = null;
         this.cached_status = null;
-        this.recorded_moves = game.history({ verbose: true, },);
+        this.recorded_moves = game.history({ verbose: true });
         this.rebuild_captures();
         this.reset_interaction();
         this.redo_moves.length = 0;
@@ -1124,15 +1124,15 @@ export class ChessboardElement extends HtmlElementBase {
         this.emit_position();
     }
 
-    set_position(fen: string,): boolean {
+    set_position(fen: string): boolean {
         let game: RulesGame;
 
         try {
-            game = this.create_game(fen,);
+            game = this.create_game(fen);
         } catch (error) {
             this.emit_error(
                 "invalid_position",
-                error,
+                error
             );
 
             return false;
@@ -1143,12 +1143,12 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.begin_position_change(
             "position loaded",
-            "api",
+            "api"
         );
 
         this.cached_pgn = null;
         this.cached_status = null;
-        this.recorded_moves = game.history({ verbose: true, },);
+        this.recorded_moves = game.history({ verbose: true });
         this.rebuild_captures();
         this.reset_interaction();
         this.redo_moves.length = 0;
@@ -1160,16 +1160,16 @@ export class ChessboardElement extends HtmlElementBase {
         return true;
     }
 
-    set_pgn(pgn: string,): boolean {
+    set_pgn(pgn: string): boolean {
         let game: RulesGame;
 
         try {
             game = this.create_game();
-            game.loadPgn(pgn,);
+            game.loadPgn(pgn);
         } catch (error) {
             this.emit_error(
                 "invalid_pgn",
-                error,
+                error
             );
 
             return false;
@@ -1180,12 +1180,12 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.begin_position_change(
             "game loaded",
-            "api",
+            "api"
         );
 
         this.cached_pgn = null;
         this.cached_status = null;
-        this.recorded_moves = game.history({ verbose: true, },);
+        this.recorded_moves = game.history({ verbose: true });
         this.rebuild_captures();
         this.reset_interaction();
         this.redo_moves.length = 0;
@@ -1195,7 +1195,7 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.last_move = previous_move ? {
             from: previous_move.from,
-            to: previous_move.to,
+            to: previous_move.to
         } : null;
 
         this.render_position();
@@ -1205,25 +1205,25 @@ export class ChessboardElement extends HtmlElementBase {
         return true;
     }
 
-    move(input: MoveInput,): Move | null {
+    move(input: MoveInput): Move | null {
         return this.apply_move(
             input,
-            "api",
+            "api"
         );
     }
 
     private apply_move(
         input: MoveInput,
-        source: ChangeSource,
+        source: ChangeSource
     ): Move | null {
         let move: Move;
 
         try {
-            move = this.game.move(input,);
+            move = this.game.move(input);
         } catch (error) {
             this.emit_error(
                 "illegal_move",
-                error,
+                error
             );
 
             return null;
@@ -1234,35 +1234,35 @@ export class ChessboardElement extends HtmlElementBase {
         this.finish_move(
             move,
             "move",
-            source,
+            source
         );
 
         return move;
     }
 
-    move_uci(text: string,): Move | null {
+    move_uci(text: string): Move | null {
         let input: MoveInput;
 
         try {
-            input = parse_uci_move(text,);
-            const is_legal = this.get_legal_moves(input.from,).some((move,) => move.to === input.to && move.promotion === input.promotion,);
+            input = parse_uci_move(text);
+            const is_legal = this.get_legal_moves(input.from).some((move) => move.to === input.to && move.promotion === input.promotion);
 
             if (!is_legal) {
-                throw new Error(`The UCI move ${text.trim()} is not legal in this position.`,);
+                throw new Error(`The UCI move ${text.trim()} is not legal in this position.`);
             }
         } catch (error) {
             this.emit_error(
                 "illegal_move",
-                error,
+                error
             );
 
             return null;
         }
 
-        return this.move(input,);
+        return this.move(input);
     }
 
-    undo(source: ChangeSource = "api",): Move | null {
+    undo(source: ChangeSource = "api"): Move | null {
         const move = this.game.undo();
 
         if (!move) {
@@ -1271,7 +1271,7 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.begin_position_change(
             "undo",
-            source,
+            source
         );
 
         this.recorded_moves.pop();
@@ -1287,33 +1287,33 @@ export class ChessboardElement extends HtmlElementBase {
         if (this.premove) {
             this.set_premove(
                 null,
-                source,
+                source
             );
         }
 
         this.redo_moves.push({
             from: move.from,
             to: move.to,
-            promotion: move.promotion,
-        },);
+            promotion: move.promotion
+        });
 
         const previous_move = this.recorded_moves[this.recorded_moves.length - 1];
 
         this.last_move = previous_move ? {
             from: previous_move.from,
-            to: previous_move.to,
+            to: previous_move.to
         } : null;
 
         this.reset_interaction();
 
         this.render_position(
             move,
-            true,
+            true
         );
 
         this.play_sound(
             "move",
-            "history",
+            "history"
         );
 
         this.emit_position();
@@ -1321,19 +1321,19 @@ export class ChessboardElement extends HtmlElementBase {
         return move;
     }
 
-    redo(source: ChangeSource = "api",): Move | null {
+    redo(source: ChangeSource = "api"): Move | null {
         const input = this.redo_moves.pop();
 
         if (!input) {
             return null;
         }
 
-        const move = this.game.move(input,);
+        const move = this.game.move(input);
 
         this.finish_move(
             move,
             "redo",
-            source,
+            source
         );
 
         return move;
@@ -1341,62 +1341,62 @@ export class ChessboardElement extends HtmlElementBase {
 
     flip(): void {
         const orientation = this.options.orientation === "white" ? "black" : "white";
-        this.set_options({ orientation, },);
+        this.set_options({ orientation });
     }
 
-    get_annotations(group?: string,): Annotation[] {
-        return this.annotations.filter((annotation,) => group === undefined || annotation.group === group,).map((annotation,) => ({ ...annotation, }),);
+    get_annotations(group?: string): Annotation[] {
+        return this.annotations.filter((annotation) => group === undefined || annotation.group === group).map((annotation) => ({ ...annotation }));
     }
 
     set_annotations(
         annotations: BoardMark[],
         group?: string,
-        source: ChangeSource = "api",
+        source: ChangeSource = "api"
     ): void {
         if (group !== undefined && typeof group !== "string") {
-            throw new TypeError("Failed to set annotations: the group must be a string.",);
+            throw new TypeError("Failed to set annotations: the group must be a string.");
         }
 
         const identifiers = new Set<string>();
 
-        const normalized = annotations.map((annotation,) => {
-            validate_annotation(annotation,);
-            const previous = this.annotations.find((candidate,) => candidate.from === annotation.from && candidate.to === annotation.to && candidate.group === (group ?? annotation.group ?? annotation.source ?? "user"),);
+        const normalized = annotations.map((annotation) => {
+            validate_annotation(annotation);
+            const previous = this.annotations.find((candidate) => candidate.from === annotation.from && candidate.to === annotation.to && candidate.group === (group ?? annotation.group ?? annotation.source ?? "user"));
             let id = annotation.id ?? previous?.id;
 
-            while (!id || (annotation.id === undefined && identifiers.has(id,))) {
+            while (!id || (annotation.id === undefined && identifiers.has(id))) {
                 id = `annotation_${++this.annotation_sequence}`;
 
-                if (this.annotations.some((candidate,) => candidate.id === id,) || annotations.some((candidate,) => candidate.id === id,)) {
+                if (this.annotations.some((candidate) => candidate.id === id) || annotations.some((candidate) => candidate.id === id)) {
                     id = undefined;
                 }
             }
 
-            if (!id || identifiers.has(id,)) {
-                throw new TypeError("Failed to set annotations: identifiers must be unique and nonempty.",);
+            if (!id || identifiers.has(id)) {
+                throw new TypeError("Failed to set annotations: identifiers must be unique and nonempty.");
             }
 
-            identifiers.add(id,);
+            identifiers.add(id);
 
             return {
                 ...annotation,
                 id,
-                group: group ?? annotation.group ?? annotation.source ?? "user",
+                group: group ?? annotation.group ?? annotation.source ?? "user"
             };
-        },);
+        });
 
-        const retained = group === undefined ? [] : this.annotations.filter((annotation,) => annotation.group !== group,);
+        const retained = group === undefined ? [] : this.annotations.filter((annotation) => annotation.group !== group);
 
-        if (retained.some((annotation,) => identifiers.has(annotation.id,),)) {
-            throw new TypeError("Failed to set annotations: an identifier belongs to another group.",);
+        if (retained.some((annotation) => identifiers.has(annotation.id))) {
+            throw new TypeError("Failed to set annotations: an identifier belongs to another group.");
         }
 
-        this.annotations = [...retained, ...normalized,];
-        this.marks = [...retained, ...annotations,].map((annotation,) => ({ ...annotation, }),);
+        this.annotations = [...retained, ...normalized];
+        this.marks = [...retained, ...annotations].map((annotation) => ({ ...annotation }));
         this.render_shapes();
 
         if (this.customization.accessibility.announce_annotations) {
-            this.announce(`${this.annotations.length} ${this.annotations.length === 1 ? "annotation" : "annotations"}.`,);
+            this.announce(`${this.annotations.length} ${this.annotations.length === 1 ? "annotation" : "annotations"}.`);
         }
 
         this.dispatchEvent(new CustomEvent(
@@ -1404,13 +1404,13 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail: this.get_marks(),
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
 
         const detail = this.emit_change(
             "annotations changed",
-            source,
+            source
         );
 
         this.dispatchEvent(new CustomEvent(
@@ -1418,24 +1418,24 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail: {
                     ...detail,
-                    annotations: this.get_annotations(),
+                    annotations: this.get_annotations()
                 },
 
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
     }
 
-    set_marks(marks: BoardMark[],): void {
-        this.set_annotations(marks,);
+    set_marks(marks: BoardMark[]): void {
+        this.set_annotations(marks);
     }
 
-    add_annotation(annotation: BoardMark,): Annotation {
-        const previous_ids = new Set(this.annotations.map((entry,) => entry.id,),);
-        this.set_annotations([...this.annotations, annotation,],);
+    add_annotation(annotation: BoardMark): Annotation {
+        const previous_ids = new Set(this.annotations.map((entry) => entry.id));
+        this.set_annotations([...this.annotations, annotation]);
 
-        return this.get_annotations().find((entry,) => !previous_ids.has(entry.id,),)!;
+        return this.get_annotations().find((entry) => !previous_ids.has(entry.id))!;
     }
 
     update_annotation(
@@ -1443,35 +1443,35 @@ export class ChessboardElement extends HtmlElementBase {
         changes: Partial<Omit<
             BoardMark,
             "id"
-        >>,
+        >>
     ): boolean {
-        if (!this.annotations.some((annotation,) => annotation.id === id,)) {
+        if (!this.annotations.some((annotation) => annotation.id === id)) {
             return false;
         }
 
-        this.set_annotations(this.annotations.map((annotation,) => annotation.id === id ? {
+        this.set_annotations(this.annotations.map((annotation) => annotation.id === id ? {
             ...annotation,
             ...changes,
-            id,
-        } : annotation,),);
+            id
+        } : annotation));
 
         return true;
     }
 
-    remove_annotation(id: string,): boolean {
-        if (!this.annotations.some((annotation,) => annotation.id === id,)) {
+    remove_annotation(id: string): boolean {
+        if (!this.annotations.some((annotation) => annotation.id === id)) {
             return false;
         }
 
-        this.set_annotations(this.annotations.filter((annotation,) => annotation.id !== id,),);
+        this.set_annotations(this.annotations.filter((annotation) => annotation.id !== id));
 
         return true;
     }
 
-    clear_annotations(group?: string,): void {
+    clear_annotations(group?: string): void {
         this.set_annotations(
             [],
-            group,
+            group
         );
     }
 
@@ -1481,12 +1481,12 @@ export class ChessboardElement extends HtmlElementBase {
 
     seek_history(
         index: number,
-        sound_category: "history" | "replay" = "history",
+        sound_category: "history" | "replay" = "history"
     ): boolean {
         const state = this.get_history_state();
 
-        if (!Number.isInteger(index,) || index < 0 || index > state.length) {
-            throw new RangeError("Failed to seek history: the index is outside the game.",);
+        if (!Number.isInteger(index) || index < 0 || index > state.length) {
+            throw new RangeError("Failed to seek history: the index is outside the game.");
         }
 
         if (index === state.index) {
@@ -1498,7 +1498,7 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.set_premove(
             null,
-            "replay",
+            "replay"
         );
 
         while (this.recorded_moves.length > index) {
@@ -1508,18 +1508,18 @@ export class ChessboardElement extends HtmlElementBase {
             this.redo_moves.push({
                 from: move.from,
                 to: move.to,
-                promotion: move.promotion,
-            },);
+                promotion: move.promotion
+            });
         }
 
         while (this.recorded_moves.length < index) {
-            const move = this.game.move(this.redo_moves.pop()!,);
-            this.recorded_moves.push({ ...move, },);
+            const move = this.game.move(this.redo_moves.pop()!);
+            this.recorded_moves.push({ ...move });
         }
 
         this.begin_position_change(
             "replay seek",
-            "replay",
+            "replay"
         );
 
         this.rebuild_captures();
@@ -1529,12 +1529,12 @@ export class ChessboardElement extends HtmlElementBase {
         if (index === state.index + 1 && this.last_move) {
             this.play_move_sound(
                 this.recorded_moves[index - 1]!,
-                sound_category,
+                sound_category
             );
         } else if (index === state.index - 1) {
             this.play_sound(
                 "move",
-                sound_category,
+                sound_category
             );
         }
 
@@ -1544,25 +1544,25 @@ export class ChessboardElement extends HtmlElementBase {
     }
 
     private read_attributes(): void {
-        const orientation = this.getAttribute("orientation",);
+        const orientation = this.getAttribute("orientation");
 
         if (orientation === "white" || orientation === "black") {
             this.options.orientation = orientation;
         }
 
-        const theme = this.getAttribute("theme",);
+        const theme = this.getAttribute("theme");
 
-        if (theme && THEMES.includes(theme as BoardTheme,)) {
+        if (theme && THEMES.includes(theme as BoardTheme)) {
             this.options.theme = theme as BoardTheme;
         }
 
-        this.options.interactive = !this.hasAttribute("readonly",);
-        this.options.show_coordinates = this.getAttribute("coordinates",) !== "false";
+        this.options.interactive = !this.hasAttribute("readonly");
+        this.options.show_coordinates = this.getAttribute("coordinates") !== "false";
 
-        const fen = this.getAttribute("fen",);
+        const fen = this.getAttribute("fen");
 
         if (fen) {
-            this.set_position(fen,);
+            this.set_position(fen);
         }
 
         this.update_motion_tokens();
@@ -1571,7 +1571,7 @@ export class ChessboardElement extends HtmlElementBase {
     private update_motion_tokens(): void {
         const configured_duration_ms = Math.max(
             0,
-            this.options.animation_duration ?? 0,
+            this.options.animation_duration ?? 0
         );
 
         const quality_profile = this.options.quality_profile ?? DEFAULT_OPTIONS.quality_profile;
@@ -1580,28 +1580,28 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.board.classList.toggle(
             "motion_disabled",
-            duration_ms === 0,
+            duration_ms === 0
         );
 
         this.style.setProperty(
             "--chessboard-animation-duration",
-            `${duration_ms}ms`,
+            `${duration_ms}ms`
         );
 
         this.style.setProperty(
             "--chessboard-state-duration",
             `${Math.min(
                 STATE_DURATION_MS,
-                duration_ms,
-            )}ms`,
+                duration_ms
+            )}ms`
         );
 
         this.style.setProperty(
             "--chessboard-hint-duration",
             `${Math.min(
                 HINT_DURATION_MS,
-                duration_ms,
-            )}ms`,
+                duration_ms
+            )}ms`
         );
     }
 
@@ -1611,13 +1611,13 @@ export class ChessboardElement extends HtmlElementBase {
         for (let rank = BOARD_SIZE; rank >= 1; rank--) {
             for (const file of FILES) {
                 const square = `${file}${rank}` as Square;
-                const button = document.createElement("button",) as BoardSquare;
+                const button = document.createElement("button") as BoardSquare;
                 button.type = "button";
                 button.className = "square";
 
                 button.setAttribute(
                     "part",
-                    "square",
+                    "square"
                 );
 
                 button.square_name = square;
@@ -1625,66 +1625,66 @@ export class ChessboardElement extends HtmlElementBase {
 
                 button.setAttribute(
                     "role",
-                    "gridcell",
+                    "gridcell"
                 );
 
                 button.tabIndex = square === this.focused_square ? 0 : -1;
 
-                const hint = document.createElement("span",);
+                const hint = document.createElement("span");
                 hint.className = "hint";
 
                 hint.setAttribute(
                     "part",
-                    "hint",
+                    "hint"
                 );
 
                 hint.setAttribute(
                     "aria-hidden",
-                    "true",
+                    "true"
                 );
 
-                const focus_ring = document.createElement("span",);
+                const focus_ring = document.createElement("span");
                 focus_ring.className = "square_focus";
 
                 focus_ring.setAttribute(
                     "part",
-                    "square-focus",
+                    "square-focus"
                 );
 
                 focus_ring.setAttribute(
                     "aria-hidden",
-                    "true",
+                    "true"
                 );
 
-                const status_ring = document.createElement("span",);
+                const status_ring = document.createElement("span");
                 status_ring.className = "square_status";
 
                 status_ring.setAttribute(
                     "part",
-                    "square-status",
+                    "square-status"
                 );
 
                 status_ring.setAttribute(
                     "aria-hidden",
-                    "true",
+                    "true"
                 );
 
                 button.append(
                     hint,
                     focus_ring,
-                    status_ring,
+                    status_ring
                 );
 
                 this.squares.set(
                     square,
-                    button,
+                    button
                 );
 
-                fragment.append(button,);
+                fragment.append(button);
             }
         }
 
-        this.board.append(fragment,);
+        this.board.append(fragment);
     }
 
     private update_celebration(): void {
@@ -1693,12 +1693,12 @@ export class ChessboardElement extends HtmlElementBase {
         if (!is_checkmate || !this.can_animate()) {
             this.celebration_layer.replaceChildren();
         } else if (!this.is_checkmate_displayed) {
-            const colors = ["#e9b949", "#e76f51", "#2a9d8f", "#77a8e8", "#f4e9cf",];
+            const colors = ["#e9b949", "#e76f51", "#2a9d8f", "#77a8e8", "#f4e9cf"];
             const fragment = this.ownerDocument.createDocumentFragment();
             const particle_count = this.options.quality_profile === "balanced" ? 16 : 40;
 
             for (let index = 0; index < particle_count; index += 1) {
-                const particle = this.ownerDocument.createElement("span",);
+                const particle = this.ownerDocument.createElement("span");
                 particle.className = "confetti";
                 particle.style.left = `${(index * 37) % 100}%`;
                 particle.style.backgroundColor = colors[index % colors.length]!;
@@ -1707,30 +1707,30 @@ export class ChessboardElement extends HtmlElementBase {
 
                 particle.style.setProperty(
                     "--confetti-mid-drift",
-                    `${drift_cqw}cqw`,
+                    `${drift_cqw}cqw`
                 );
 
                 particle.style.setProperty(
                     "--confetti-end-drift",
-                    `${drift_cqw * -.35}cqw`,
+                    `${drift_cqw * -.35}cqw`
                 );
 
                 particle.addEventListener(
                     "animationend",
                     () => particle.remove(),
-                    { once: true, },
+                    { once: true }
                 );
 
                 particle.addEventListener(
                     "animationcancel",
                     () => particle.remove(),
-                    { once: true, },
+                    { once: true }
                 );
 
-                fragment.append(particle,);
+                fragment.append(particle);
             }
 
-            this.celebration_layer.replaceChildren(fragment,);
+            this.celebration_layer.replaceChildren(fragment);
         }
 
         this.is_checkmate_displayed = is_checkmate;
@@ -1741,117 +1741,117 @@ export class ChessboardElement extends HtmlElementBase {
         const status = this.get_status();
         const preview_position = this.get_premove_position();
         const move_square = this.drag_state?.is_dragging ? this.drag_state.from : this.selected_square;
-        const selected_piece = move_square ? preview_position.get(move_square,) : undefined;
+        const selected_piece = move_square ? preview_position.get(move_square) : undefined;
 
         const legal_moves = move_square && selected_piece && this.options.show_legal_moves
             ? selected_piece.color === this.game.turn()
-                ? this.get_legal_moves(move_square,)
-                : this.get_premove_game(selected_piece.color,).moves({
+                ? this.get_legal_moves(move_square)
+                : this.get_premove_game(selected_piece.color).moves({
                     square: move_square,
-                    verbose: true,
-                },)
+                    verbose: true
+                })
             : [];
 
-        const legal_targets = new Map(legal_moves.map((move,) => [move.to, move.isCapture() || move.isEnPassant(),],),);
+        const legal_targets = new Map(legal_moves.map((move) => [move.to, move.isCapture() || move.isEnPassant()]));
 
         this.board.classList.toggle(
             "readonly",
-            !this.options.interactive,
+            !this.options.interactive
         );
 
         this.board.style.touchAction = this.options.interactive ? "none" : "auto";
 
-        for (const [square, button,] of this.squares) {
+        for (const [square, button] of this.squares) {
             const piece = this.promotion_request?.to === square
-                ? this.game.get(this.promotion_request.from,)
-                : this.promotion_request?.from === square ? undefined : preview_position.get(square,);
+                ? this.game.get(this.promotion_request.from)
+                : this.promotion_request?.from === square ? undefined : preview_position.get(square);
 
             const is_checked = status.is_check && piece?.type === "k" && piece.color === status.turn;
-            const is_legal = legal_targets.has(square,);
-            const is_capture = legal_targets.get(square,) === true;
+            const is_legal = legal_targets.has(square);
+            const is_capture = legal_targets.get(square) === true;
 
             const classes: Record<
                 string,
                 boolean
             > = {
-                last_move: Boolean(this.options.show_last_move && (this.last_move?.from === square || this.last_move?.to === square),),
+                last_move: Boolean(this.options.show_last_move && (this.last_move?.from === square || this.last_move?.to === square)),
                 selected: this.selected_square === square,
-                premove_from: this.premoves.some((input,) => input.from === square,),
-                premove_to: this.premoves.some((input,) => input.to === square,),
-                checked: Boolean(is_checked,),
-                checkmated: Boolean(is_checked && status.is_checkmate,),
-                coordinates: Boolean(this.options.show_coordinates,),
+                premove_from: this.premoves.some((input) => input.from === square),
+                premove_to: this.premoves.some((input) => input.to === square),
+                checked: Boolean(is_checked),
+                checkmated: Boolean(is_checked && status.is_checkmate),
+                coordinates: Boolean(this.options.show_coordinates),
                 legal: is_legal && !is_capture,
-                legal_capture: is_legal && is_capture,
+                legal_capture: is_legal && is_capture
             };
 
-            const signature = `${is_black}:${piece?.color ?? ""}${piece?.type ?? ""}:${Object.values(classes,).map(Number,).join("",)}`;
+            const signature = `${is_black}:${piece?.color ?? ""}${piece?.type ?? ""}:${Object.values(classes).map(Number).join("")}`;
 
             if (this.customization.renderers.square_overlay) {
-                let overlay = button.querySelector<HTMLElement>(".square_overlay",);
+                let overlay = button.querySelector<HTMLElement>(".square_overlay");
 
                 if (!overlay) {
-                    overlay = this.ownerDocument.createElement("span",);
+                    overlay = this.ownerDocument.createElement("span");
                     overlay.className = "square_overlay";
 
                     overlay.setAttribute(
                         "part",
-                        "square-overlay",
+                        "square-overlay"
                     );
 
                     overlay.setAttribute(
                         "aria-hidden",
-                        "true",
+                        "true"
                     );
 
-                    button.append(overlay,);
+                    button.append(overlay);
                 }
 
                 const rendered = this.render_content(
                     () => this.customization.renderers.square_overlay!({
                         square,
-                        piece: piece ? { ...piece, } : null,
-                        status: { ...status, },
-                        is_selected: this.selected_square === square,
-                    },),
-                    "",
+                        piece: piece ? { ...piece } : null,
+                        status: { ...status },
+                        is_selected: this.selected_square === square
+                    }),
+                    ""
                 );
 
-                overlay.replaceChildren(rendered,);
+                overlay.replaceChildren(rendered);
             } else {
-                button.querySelector(".square_overlay",)?.remove();
+                button.querySelector(".square_overlay")?.remove();
             }
 
-            if (this.square_signatures.get(square,) === signature) {
+            if (this.square_signatures.get(square) === signature) {
                 continue;
             }
 
             this.square_signatures.set(
                 square,
-                signature,
+                signature
             );
 
-            const file_index = FILES.indexOf(square[0] ?? "",);
-            const rank = Number(square[1],);
+            const file_index = FILES.indexOf(square[0] ?? "");
+            const rank = Number(square[1]);
             const column = is_black ? LAST_FILE_INDEX - file_index : file_index;
             const row = is_black ? rank - 1 : BOARD_SIZE - rank;
-            button.style.gridColumn = String(column + 1,);
-            button.style.gridRow = String(row + 1,);
+            button.style.gridColumn = String(column + 1);
+            button.style.gridRow = String(row + 1);
 
             button.classList.toggle(
                 "dark",
-                (file_index + rank) % 2 !== 0,
+                (file_index + rank) % 2 !== 0
             );
 
             button.classList.toggle(
                 "light",
-                (file_index + rank) % 2 === 0,
+                (file_index + rank) % 2 === 0
             );
 
-            for (const [name, is_active,] of Object.entries(classes,)) {
+            for (const [name, is_active] of Object.entries(classes)) {
                 button.classList.toggle(
                     name,
-                    is_active,
+                    is_active
                 );
             }
 
@@ -1864,31 +1864,31 @@ export class ChessboardElement extends HtmlElementBase {
                 classes.legal_capture ? "capture target" : "",
                 classes.premove_from ? "premove source" : "",
                 classes.premove_to ? "premove destination" : "",
-                classes.checkmated ? "checkmate" : classes.checked ? "check" : "",
-            ].filter(Boolean,);
+                classes.checkmated ? "checkmate" : classes.checked ? "check" : ""
+            ].filter(Boolean);
 
-            const default_label = `${square}, ${piece ? get_piece_name(piece,) : "empty"}${states.length ? `, ${states.join(", ",)}` : ""}`;
+            const default_label = `${square}, ${piece ? get_piece_name(piece) : "empty"}${states.length ? `, ${states.join(", ")}` : ""}`;
 
             button.setAttribute(
                 "aria-label",
                 this.format_label(
                     () => this.customization.labels.format_square(
                         square,
-                        piece ? { ...piece, } : undefined,
+                        piece ? { ...piece } : undefined,
                         classes.selected!,
                         is_legal,
-                        Boolean(is_checked,),
-                        default_label,
+                        Boolean(is_checked),
+                        default_label
                     ),
-                    default_label,
-                ),
+                    default_label
+                )
             );
         }
     }
 
     private render_position(
         move?: Move,
-        is_undo = false,
+        is_undo = false
     ): void {
         if (!this.is_ready || this.squares.size === 0) {
             return;
@@ -1898,7 +1898,7 @@ export class ChessboardElement extends HtmlElementBase {
 
         const movement_from = is_undo ? move?.to : move?.from;
         const movement_to = is_undo ? move?.from : move?.to;
-        const moving_piece = movement_from ? this.pieces.get(movement_from,) : undefined;
+        const moving_piece = movement_from ? this.pieces.get(movement_from) : undefined;
         const old_rect = move ? this.move_origin ?? moving_piece?.getBoundingClientRect() : undefined;
         this.move_origin = null;
 
@@ -1907,28 +1907,28 @@ export class ChessboardElement extends HtmlElementBase {
         const castle_rook_to = move?.isKingsideCastle() ? `f${castle_rank}` as Square : move?.isQueensideCastle() ? `d${castle_rank}` as Square : null;
         const rook_from = is_undo ? castle_rook_to : castle_rook_from;
         const rook_to = is_undo ? castle_rook_from : castle_rook_to;
-        const rook_piece = rook_from ? this.pieces.get(rook_from,) : undefined;
+        const rook_piece = rook_from ? this.pieces.get(rook_from) : undefined;
         const rook_rect = rook_piece?.getBoundingClientRect();
-        moving_piece?.getAnimations?.().forEach((animation,) => animation.cancel(),);
-        rook_piece?.getAnimations?.().forEach((animation,) => animation.cancel(),);
+        moving_piece?.getAnimations?.().forEach((animation) => animation.cancel());
+        rook_piece?.getAnimations?.().forEach((animation) => animation.cancel());
 
         const expected_pieces = this.get_premove_position();
 
-        for (const [square, node,] of this.pieces) {
+        for (const [square, node] of this.pieces) {
             if ((square === movement_from && moving_piece === node) || (square === rook_from && rook_piece === node)) {
                 continue;
             }
 
-            const piece = expected_pieces.get(square,);
+            const piece = expected_pieces.get(square);
 
             if (!piece || node.piece_key !== `${piece.color}${piece.type}${(this.options.piece_renderer || this.customization.pieces.resolve_url) ? `:${square}` : ""}`) {
                 node.remove();
-                this.pieces.delete(square,);
+                this.pieces.delete(square);
             }
         }
 
         if (move && moving_piece && movement_from && movement_to) {
-            this.pieces.delete(movement_from,);
+            this.pieces.delete(movement_from);
             moving_piece.remove();
 
             if (move.promotion) {
@@ -1938,40 +1938,40 @@ export class ChessboardElement extends HtmlElementBase {
 
             this.pieces.set(
                 movement_to,
-                moving_piece,
+                moving_piece
             );
         }
 
         if (rook_from && rook_to && rook_piece) {
-            this.pieces.delete(rook_from,);
+            this.pieces.delete(rook_from);
             rook_piece.remove();
 
             this.pieces.set(
                 rook_to,
-                rook_piece,
+                rook_piece
             );
         }
 
-        for (const [square, piece,] of expected_pieces) {
-            let node = this.pieces.get(square,);
+        for (const [square, piece] of expected_pieces) {
+            let node = this.pieces.get(square);
 
             if (!node) {
-                node = document.createElement("span",) as PieceNode;
+                node = document.createElement("span") as PieceNode;
                 node.className = "piece";
 
                 node.setAttribute(
                     "part",
-                    "piece",
+                    "piece"
                 );
 
                 node.setAttribute(
                     "aria-hidden",
-                    "true",
+                    "true"
                 );
 
                 this.pieces.set(
                     square,
-                    node,
+                    node
                 );
             }
 
@@ -1984,16 +1984,16 @@ export class ChessboardElement extends HtmlElementBase {
 
                 const rendered_piece = this.render_piece_art(
                     piece,
-                    square,
+                    square
                 );
 
-                node.replaceChildren(rendered_piece,);
+                node.replaceChildren(rendered_piece);
             }
 
-            const button = this.squares.get(square,);
+            const button = this.squares.get(square);
 
             if (button && node.parentElement !== button) {
-                button.append(node,);
+                button.append(node);
             }
         }
 
@@ -2008,7 +2008,7 @@ export class ChessboardElement extends HtmlElementBase {
                 this.animate_piece(
                     moving_piece,
                     old_rect,
-                    moving_target,
+                    moving_target
                 );
             }
 
@@ -2016,7 +2016,7 @@ export class ChessboardElement extends HtmlElementBase {
                 this.animate_piece(
                     rook_piece,
                     rook_rect,
-                    rook_target,
+                    rook_target
                 );
             }
         }
@@ -2024,7 +2024,7 @@ export class ChessboardElement extends HtmlElementBase {
 
     private render_content(
         render: () => Node | string | null,
-        fallback: Node | string,
+        fallback: Node | string
     ): Node | string {
         try {
             const rendered = render();
@@ -2037,11 +2037,11 @@ export class ChessboardElement extends HtmlElementBase {
                 return rendered;
             }
 
-            throw new TypeError("The renderer must return a DOM node, string, or null.",);
+            throw new TypeError("The renderer must return a DOM node, string, or null.");
         } catch (error) {
             this.emit_error(
                 "render_failed",
-                error,
+                error
             );
         }
 
@@ -2050,17 +2050,17 @@ export class ChessboardElement extends HtmlElementBase {
 
     private format_label(
         format: () => string,
-        fallback: string,
+        fallback: string
     ): string {
         const rendered = this.render_content(
             format,
-            fallback,
+            fallback
         );
 
         return typeof rendered === "string" ? rendered : fallback;
     }
 
-    private announce(message: string,): void {
+    private announce(message: string): void {
         const sequence = ++this.announcement_sequence;
         this.announcer.textContent = "";
 
@@ -2068,29 +2068,29 @@ export class ChessboardElement extends HtmlElementBase {
             if (sequence === this.announcement_sequence && this.isConnected) {
                 this.announcer.textContent = message;
             }
-        },);
+        });
     }
 
     private render_piece_art(
         piece: Piece,
-        square: Square,
+        square: Square
     ): Node | string {
         if (this.options.piece_renderer) {
             try {
                 const rendered = this.options.piece_renderer(
-                    { ...piece, },
-                    square,
+                    { ...piece },
+                    square
                 );
 
                 if (typeof rendered === "string" || (rendered && typeof rendered === "object" && typeof rendered.nodeType === "number")) {
                     return rendered;
                 }
 
-                throw new TypeError("The piece renderer must return a DOM node or a string.",);
+                throw new TypeError("The piece renderer must return a DOM node or a string.");
             } catch (error) {
                 this.emit_error(
                     "render_failed",
-                    error,
+                    error
                 );
             }
         }
@@ -2099,16 +2099,16 @@ export class ChessboardElement extends HtmlElementBase {
             const settings = this.customization.pieces;
 
             const url = settings.resolve_url?.(
-                { ...piece, },
-                square,
+                { ...piece },
+                square
             ) ?? settings.urls[`${piece.color}${piece.type}`];
 
             if (url !== undefined && url !== null) {
                 if (typeof url !== "string" || !url.trim()) {
-                    throw new TypeError("The piece resolver must return a nonempty URL or null.",);
+                    throw new TypeError("The piece resolver must return a nonempty URL or null.");
                 }
 
-                const image = this.ownerDocument.createElement("img",);
+                const image = this.ownerDocument.createElement("img");
                 image.src = url;
                 image.alt = "";
                 image.draggable = false;
@@ -2118,18 +2118,18 @@ export class ChessboardElement extends HtmlElementBase {
         } catch (error) {
             this.emit_error(
                 "render_failed",
-                error,
+                error
             );
         }
 
         return create_piece_art(
             piece,
-            this.assets.piece_sprite_url,
+            this.assets.piece_sprite_url
         );
     }
 
     private render_material(): void {
-        for (const row of Object.values(this.material_rows,)) {
+        for (const row of Object.values(this.material_rows)) {
             row.hidden = !this.options.show_captured_pieces;
         }
 
@@ -2152,57 +2152,57 @@ export class ChessboardElement extends HtmlElementBase {
 
                         format_material_label: (
                             context,
-                            fallback,
+                            fallback
                         ) => this.format_label(
                             () => this.customization.labels.format_material_label(
                                 context,
-                                fallback,
+                                fallback
                             ),
-                            fallback,
+                            fallback
                         ),
 
                         format_capture: (
                             color,
                             piece,
                             count,
-                            fallback,
+                            fallback
                         ) => this.format_label(
                             () => this.customization.labels.format_capture(
                                 color,
                                 piece,
                                 count,
-                                fallback,
+                                fallback
                             ),
-                            fallback,
+                            fallback
                         ),
 
                         format_advantage: (
                             difference,
-                            fallback,
+                            fallback
                         ) => this.format_label(
                             () => this.customization.labels.format_advantage(
                                 difference,
-                                fallback,
+                                fallback
                             ),
-                            fallback,
+                            fallback
                         ),
 
-                        format_material: (context,) => this.format_label(
-                            () => this.customization.labels.format_material(context,),
-                            `${context.piece_count} pieces · ${context.points} pts`,
-                        ),
+                        format_material: (context) => this.format_label(
+                            () => this.customization.labels.format_material(context),
+                            `${context.piece_count} pieces · ${context.points} pts`
+                        )
                     },
 
                     render: this.customization.renderers.material,
 
                     render_content: (
                         render,
-                        fallback,
+                        fallback
                     ) => this.render_content(
                         render,
-                        fallback,
-                    ),
-                },
+                        fallback
+                    )
+                }
             );
 
             this.material_revision = this.revision;
@@ -2213,16 +2213,16 @@ export class ChessboardElement extends HtmlElementBase {
         const top_color = bottom_color === "w" ? "b" : "w";
 
         if (this.board_surface.previousElementSibling !== this.material_rows[top_color]) {
-            this.board_surface.before(this.material_rows[top_color],);
+            this.board_surface.before(this.material_rows[top_color]);
         }
 
         if (this.board_surface.nextElementSibling !== this.material_rows[bottom_color]) {
-            this.board_surface.after(this.material_rows[bottom_color],);
+            this.board_surface.after(this.material_rows[bottom_color]);
         }
     }
 
     private can_animate(): boolean {
-        return Boolean(this.options.quality_profile !== "minimal" && typeof this.board.animate === "function" && this.options.animation_duration && !this.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)",).matches,);
+        return Boolean(this.options.quality_profile !== "minimal" && typeof this.board.animate === "function" && this.options.animation_duration && !this.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     }
 
     private cancel_piece_animations(): void {
@@ -2231,8 +2231,8 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         for (const piece of this.pieces.values()) {
-            piece.getAnimations?.().forEach((animation,) => animation.cancel(),);
-            piece.classList.remove("moving",);
+            piece.getAnimations?.().forEach((animation) => animation.cancel());
+            piece.classList.remove("moving");
         }
 
         for (const animation of this.shadow.getAnimations?.() ?? []) {
@@ -2243,7 +2243,7 @@ export class ChessboardElement extends HtmlElementBase {
     private animate_piece(
         piece: PieceNode,
         from_rect: DOMRect,
-        to_rect: DOMRect = piece.getBoundingClientRect(),
+        to_rect: DOMRect = piece.getBoundingClientRect()
     ): Animation | null {
         if (typeof piece.animate !== "function" || to_rect.width === 0 || to_rect.height === 0) {
             return null;
@@ -2258,35 +2258,35 @@ export class ChessboardElement extends HtmlElementBase {
 
         const duration_ms = initial_scale > DRAG_SCALE_THRESHOLD ? Math.min(
             configured_duration_ms,
-            RETURN_DURATION_MS,
+            RETURN_DURATION_MS
         ) : configured_duration_ms;
 
-        piece.classList.add("moving",);
+        piece.classList.add("moving");
 
         const animation = this.track_animation(piece.animate(
             create_move_keyframes(
                 offset_x_px,
                 offset_y_px,
-                initial_scale,
+                initial_scale
             ),
             {
                 duration: duration_ms,
                 easing: "linear",
-                fill: "both",
-            },
-        ),);
+                fill: "both"
+            }
+        ));
 
         const finish_animation = (): void => {
             animation.cancel();
 
-            if (!(piece.getAnimations?.() ?? []).some((active,) => active !== animation && active.playState === "running",)) {
-                piece.classList.remove("moving",);
+            if (!(piece.getAnimations?.() ?? []).some((active) => active !== animation && active.playState === "running")) {
+                piece.classList.remove("moving");
             }
         };
 
         void animation.finished.then(
             finish_animation,
-            finish_animation,
+            finish_animation
         );
 
         return animation;
@@ -2296,20 +2296,20 @@ export class ChessboardElement extends HtmlElementBase {
         this.drag_geometry = null;
 
         if (this.drag_pointer && this.drag_ghost) {
-            this.update_drag_target(this.drag_pointer,);
+            this.update_drag_target(this.drag_pointer);
             this.schedule_drag_frame();
         }
     };
 
     private schedule_drag_frame(): void {
         if (this.drag_frame_id === null) {
-            this.drag_frame_id = requestAnimationFrame(this.render_drag_frame,);
+            this.drag_frame_id = requestAnimationFrame(this.render_drag_frame);
         }
     }
 
-    private render_drag_frame = (timestamp_ms: number,): void => {
+    private render_drag_frame = (timestamp_ms: number): void => {
         if (this.drag_frame_id !== null) {
-            cancelAnimationFrame(this.drag_frame_id,);
+            cancelAnimationFrame(this.drag_frame_id);
             this.drag_frame_id = null;
         }
 
@@ -2327,18 +2327,18 @@ export class ChessboardElement extends HtmlElementBase {
             this.drag_geometry = {
                 rect,
                 scale_x: this.board.clientWidth / rect.width,
-                scale_y: this.board.clientHeight / rect.height,
+                scale_y: this.board.clientHeight / rect.height
             };
         }
 
-        const { rect, scale_x, scale_y, } = this.drag_geometry;
+        const { rect, scale_x, scale_y } = this.drag_geometry;
         const x = (event.clientX - rect.left - state.grab_offset_x_px) * scale_x;
         const y = (event.clientY - rect.top - state.grab_offset_y_px) * scale_y;
         const can_animate = this.can_animate();
 
         const elapsed_ms = this.drag_frame_timestamp_ms ? Math.max(
             0,
-            timestamp_ms - this.drag_frame_timestamp_ms,
+            timestamp_ms - this.drag_frame_timestamp_ms
         ) : DEFAULT_FRAME_DURATION_MS;
 
         this.drag_frame_timestamp_ms = timestamp_ms;
@@ -2350,7 +2350,7 @@ export class ChessboardElement extends HtmlElementBase {
 
             target_tilt_degrees = get_drag_tilt_degrees(
                 event.clientX - this.last_pointer_x_px,
-                event.timeStamp - this.last_pointer_timestamp_ms,
+                event.timeStamp - this.last_pointer_timestamp_ms
             );
 
             this.drag_offset_x_px -= pointer_delta_x_px;
@@ -2359,7 +2359,7 @@ export class ChessboardElement extends HtmlElementBase {
 
             const lag_distance_px = Math.hypot(
                 this.drag_offset_x_px,
-                this.drag_offset_y_px,
+                this.drag_offset_y_px
             );
 
             if (lag_distance_px > maximum_lag_px) {
@@ -2374,20 +2374,20 @@ export class ChessboardElement extends HtmlElementBase {
             this.processed_drag_pointer = event;
         }
 
-        const response = 1 - Math.exp(-elapsed_ms / (DRAG_RESPONSE_MS / TILT_RESPONSE_TIME_CONSTANT),);
+        const response = 1 - Math.exp(-elapsed_ms / (DRAG_RESPONSE_MS / TILT_RESPONSE_TIME_CONSTANT));
         this.drag_tilt_degrees = can_animate ? this.drag_tilt_degrees + (target_tilt_degrees - this.drag_tilt_degrees) * response : 0;
 
         if (can_animate) {
             const horizontal_motion = advance_drag_spring(
                 this.drag_offset_x_px,
                 this.drag_velocity_x_px_per_second,
-                elapsed_ms,
+                elapsed_ms
             );
 
             const vertical_motion = advance_drag_spring(
                 this.drag_offset_y_px,
                 this.drag_velocity_y_px_per_second,
-                elapsed_ms,
+                elapsed_ms
             );
 
             this.drag_offset_x_px = horizontal_motion.offset_px;
@@ -2402,22 +2402,22 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (
-            Math.abs(this.drag_offset_x_px,) < DRAG_OFFSET_SETTLE_THRESHOLD_PX
-            && Math.abs(this.drag_velocity_x_px_per_second,) < DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND
+            Math.abs(this.drag_offset_x_px) < DRAG_OFFSET_SETTLE_THRESHOLD_PX
+            && Math.abs(this.drag_velocity_x_px_per_second) < DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND
         ) {
             this.drag_offset_x_px = 0;
             this.drag_velocity_x_px_per_second = 0;
         }
 
         if (
-            Math.abs(this.drag_offset_y_px,) < DRAG_OFFSET_SETTLE_THRESHOLD_PX
-            && Math.abs(this.drag_velocity_y_px_per_second,) < DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND
+            Math.abs(this.drag_offset_y_px) < DRAG_OFFSET_SETTLE_THRESHOLD_PX
+            && Math.abs(this.drag_velocity_y_px_per_second) < DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND
         ) {
             this.drag_offset_y_px = 0;
             this.drag_velocity_y_px_per_second = 0;
         }
 
-        if (Math.abs(this.drag_tilt_degrees,) < TILT_SETTLE_THRESHOLD_DEGREES) {
+        if (Math.abs(this.drag_tilt_degrees) < TILT_SETTLE_THRESHOLD_DEGREES) {
             this.drag_tilt_degrees = 0;
         }
 
@@ -2437,32 +2437,32 @@ export class ChessboardElement extends HtmlElementBase {
         }
     };
 
-    private update_drag_target(event: PointerEvent,): void {
+    private update_drag_target(event: PointerEvent): void {
         const square = this.get_square_at_point(
             event.clientX,
-            event.clientY,
+            event.clientY
         );
 
-        const next_target = square && this.drag_state?.legal_targets.has(square,) ? square : null;
+        const next_target = square && this.drag_state?.legal_targets.has(square) ? square : null;
 
         if (next_target === this.drag_target) {
             return;
         }
 
         if (this.drag_target) {
-            this.squares.get(this.drag_target,)?.classList.remove("drag_target",);
+            this.squares.get(this.drag_target)?.classList.remove("drag_target");
         }
 
         this.drag_target = next_target;
 
         if (next_target) {
-            this.squares.get(next_target,)?.classList.add("drag_target",);
+            this.squares.get(next_target)?.classList.add("drag_target");
         }
     }
 
     private stop_drag_frames(): void {
         if (this.drag_frame_id !== null) {
-            cancelAnimationFrame(this.drag_frame_id,);
+            cancelAnimationFrame(this.drag_frame_id);
             this.drag_frame_id = null;
         }
 
@@ -2485,20 +2485,20 @@ export class ChessboardElement extends HtmlElementBase {
 
     private render_shapes(): void {
         const is_black = this.options.orientation === "black";
-        const retained_ids = new Set(this.annotations.map((annotation,) => annotation.id,),);
+        const retained_ids = new Set(this.annotations.map((annotation) => annotation.id));
 
-        for (const [id, entry,] of this.shape_nodes) {
-            if (!retained_ids.has(id,)) {
+        for (const [id, entry] of this.shape_nodes) {
+            if (!retained_ids.has(id)) {
                 entry.node.remove();
-                this.shape_nodes.delete(id,);
+                this.shape_nodes.delete(id);
             }
         }
 
         let previous_node: SVGGElement | null = null;
 
         for (const mark of this.annotations) {
-            const signature = JSON.stringify([is_black, mark, this.customization.annotations,],);
-            const existing = this.shape_nodes.get(mark.id,);
+            const signature = JSON.stringify([is_black, mark, this.customization.annotations]);
+            const existing = this.shape_nodes.get(mark.id);
 
             if (existing?.signature === signature) {
                 const expected_node: ChildNode | null = previous_node ? previous_node.nextSibling : this.shape_layer.firstChild;
@@ -2506,7 +2506,7 @@ export class ChessboardElement extends HtmlElementBase {
                 if (expected_node !== existing.node) {
                     this.shape_layer.insertBefore(
                         existing.node,
-                        expected_node,
+                        expected_node
                     );
                 }
 
@@ -2518,36 +2518,36 @@ export class ChessboardElement extends HtmlElementBase {
 
             const start = this.get_shape_point(
                 mark.from,
-                is_black,
+                is_black
             );
 
             const color = `var(--chessboard-mark-${mark.color ?? this.customization.annotations.default_color})`;
 
             const shape = document.createElementNS(
                 SVG_NAMESPACE,
-                "g",
+                "g"
             );
 
             shape.setAttribute(
                 "transform",
-                `translate(${start.x} ${start.y})`,
+                `translate(${start.x} ${start.y})`
             );
 
             shape.style.color = color;
 
             shape.setAttribute(
                 "part",
-                "annotation",
+                "annotation"
             );
 
             if (mark.source === "engine") {
-                shape.classList.add("engine_mark",);
+                shape.classList.add("engine_mark");
             }
 
             if (mark.to && mark.to !== mark.from) {
                 const end = this.get_shape_point(
                     mark.to,
-                    is_black,
+                    is_black
                 );
 
                 const offset_x_squares = end.x - start.x;
@@ -2555,12 +2555,12 @@ export class ChessboardElement extends HtmlElementBase {
 
                 const arrow_length_squares = Math.hypot(
                     offset_x_squares,
-                    offset_y_squares,
+                    offset_y_squares
                 );
 
                 const angle_degrees = Math.atan2(
                     offset_y_squares,
-                    offset_x_squares,
+                    offset_x_squares
                 ) * 180 / Math.PI;
 
                 const shaft_half_width_squares = this.customization.annotations.arrow_width_squares / 2 * (mark.source === "engine" ? 2 / 3 : 1);
@@ -2570,12 +2570,12 @@ export class ChessboardElement extends HtmlElementBase {
 
                 const arrow = document.createElementNS(
                     SVG_NAMESPACE,
-                    "path",
+                    "path"
                 );
 
                 arrow.setAttribute(
                     "transform",
-                    `rotate(${angle_degrees})`,
+                    `rotate(${angle_degrees})`
                 );
 
                 arrow.setAttribute(
@@ -2586,7 +2586,7 @@ export class ChessboardElement extends HtmlElementBase {
                     L ${arrow_length_squares} 0
                     L ${head_base_squares} ${head_half_width_squares}
                     V ${shaft_half_width_squares}
-                    H 0 Z`,
+                    H 0 Z`
                 );
 
                 const is_knight_move = Math.abs(offset_x_squares) * Math.abs(offset_y_squares) === 2
@@ -2606,7 +2606,7 @@ export class ChessboardElement extends HtmlElementBase {
 
                     arrow.setAttribute(
                         "transform",
-                        `rotate(${bend_angle_degrees}) scale(1 ${turn_direction})`,
+                        `rotate(${bend_angle_degrees}) scale(1 ${turn_direction})`
                     );
 
                     arrow.setAttribute(
@@ -2619,51 +2619,51 @@ export class ChessboardElement extends HtmlElementBase {
                         L ${bend_distance_squares - head_half_width_squares} ${bent_head_base_squares}
                         H ${bend_distance_squares - shaft_half_width_squares}
                         V ${shaft_half_width_squares}
-                        H 0 Z`,
+                        H 0 Z`
                     );
                 }
 
                 arrow.setAttribute(
                     "fill",
-                    "currentColor",
+                    "currentColor"
                 );
 
-                shape.classList.add("arrow_mark",);
-                shape.append(arrow,);
+                shape.classList.add("arrow_mark");
+                shape.append(arrow);
             } else {
                 const tint = document.createElementNS(
                     SVG_NAMESPACE,
-                    "rect",
+                    "rect"
                 );
 
                 tint.setAttribute(
                     "x",
-                    "-.39",
+                    "-.39"
                 );
 
                 tint.setAttribute(
                     "y",
-                    "-.39",
+                    "-.39"
                 );
 
                 tint.setAttribute(
                     "width",
-                    ".78",
+                    ".78"
                 );
 
                 tint.setAttribute(
                     "height",
-                    ".78",
+                    ".78"
                 );
 
                 tint.setAttribute(
                     "rx",
-                    ".06",
+                    ".06"
                 );
 
                 const corners = document.createElementNS(
                     SVG_NAMESPACE,
-                    "path",
+                    "path"
                 );
 
                 corners.setAttribute(
@@ -2671,14 +2671,14 @@ export class ChessboardElement extends HtmlElementBase {
                     "M -.15 -.39 H -.33 Q -.39 -.39 -.39 -.33 V -.15 "
                     + "M .15 -.39 H .33 Q .39 -.39 .39 -.33 V -.15 "
                     + "M .39 .15 V .33 Q .39 .39 .33 .39 H .15 "
-                    + "M -.39 .15 V .33 Q -.39 .39 -.33 .39 H -.15",
+                    + "M -.39 .15 V .33 Q -.39 .39 -.33 .39 H -.15"
                 );
 
-                shape.classList.add("square_mark",);
+                shape.classList.add("square_mark");
 
                 shape.append(
                     tint,
-                    corners,
+                    corners
                 );
             }
 
@@ -2687,16 +2687,16 @@ export class ChessboardElement extends HtmlElementBase {
             if (mark.label) {
                 const title = document.createElementNS(
                     SVG_NAMESPACE,
-                    "title",
+                    "title"
                 );
 
                 title.textContent = mark.label;
-                shape.append(title,);
+                shape.append(title);
             }
 
             this.shape_layer.insertBefore(
                 shape,
-                previous_node ? previous_node.nextSibling : this.shape_layer.firstChild,
+                previous_node ? previous_node.nextSibling : this.shape_layer.firstChild
             );
 
             previous_node = shape;
@@ -2705,36 +2705,36 @@ export class ChessboardElement extends HtmlElementBase {
                 mark.id,
                 {
                     signature,
-                    node: shape,
-                },
+                    node: shape
+                }
             );
         }
     }
 
     private get_shape_point(
         square: Square,
-        is_black: boolean,
+        is_black: boolean
     ): {
         x: number;
         y: number;
     } {
-        const file = FILES.indexOf(square[0] ?? "",);
-        const rank = Number(square[1],);
+        const file = FILES.indexOf(square[0] ?? "");
+        const rank = Number(square[1]);
 
         return {
             x: (is_black ? LAST_FILE_INDEX - file : file) + 0.5,
-            y: (is_black ? rank - 1 : BOARD_SIZE - rank) + 0.5,
+            y: (is_black ? rank - 1 : BOARD_SIZE - rank) + 0.5
         };
     }
 
-    private handle_pointer_down = (event: PointerEvent,): void => {
+    private handle_pointer_down = (event: PointerEvent): void => {
         this.interaction_source = "pointer";
 
         if (this.drag_state || !this.options.interactive || (event.button !== 0 && event.button !== 2)) {
             return;
         }
 
-        const square = this.get_event_square(event,);
+        const square = this.get_event_square(event);
 
         if (!square) {
             return;
@@ -2747,14 +2747,14 @@ export class ChessboardElement extends HtmlElementBase {
         const policy = this.customization.annotations;
 
         if (!is_annotation_gesture && event.button === 0 && this.annotations.length > 0 && policy.clear_on_left_click !== "none") {
-            const retained = this.annotations.filter((mark,) => policy.clear_on_left_click === "user"
+            const retained = this.annotations.filter((mark) => policy.clear_on_left_click === "user"
                 ? (mark.source ?? "user") !== "user"
-                : policy.clear_on_left_click === "groups" && !policy.clear_groups.includes(mark.group,),);
+                : policy.clear_on_left_click === "groups" && !policy.clear_groups.includes(mark.group));
 
             this.set_annotations(
                 retained,
                 undefined,
-                "pointer",
+                "pointer"
             );
         }
 
@@ -2778,27 +2778,27 @@ export class ChessboardElement extends HtmlElementBase {
                 can_drag: false,
                 is_drawing: true,
                 is_dragging: false,
-                legal_targets: new Set(),
+                legal_targets: new Set()
             };
 
-            this.try_set_pointer_capture(event.pointerId,);
+            this.try_set_pointer_capture(event.pointerId);
             event.preventDefault();
 
             return;
         }
 
-        const piece = this.get_premove_position().get(square,);
+        const piece = this.get_premove_position().get(square);
 
-        if (piece && this.can_select_piece(piece,)) {
-            const piece_node = this.pieces.get(square,);
-            const piece_rect = piece_node?.getBoundingClientRect() ?? this.squares.get(square,)?.getBoundingClientRect();
+        if (piece && this.can_select_piece(piece)) {
+            const piece_node = this.pieces.get(square);
+            const piece_rect = piece_node?.getBoundingClientRect() ?? this.squares.get(square)?.getBoundingClientRect();
 
             const legal_targets = piece.color === this.game.turn()
-                ? new Set(this.get_legal_moves(square,).map((move,) => move.to,),)
-                : new Set(this.get_premove_game(piece.color,).moves({
+                ? new Set(this.get_legal_moves(square).map((move) => move.to))
+                : new Set(this.get_premove_game(piece.color).moves({
                     square,
-                    verbose: true,
-                },).map((move,) => move.to,),);
+                    verbose: true
+                }).map((move) => move.to));
 
             this.drag_state = {
                 from: square,
@@ -2811,21 +2811,21 @@ export class ChessboardElement extends HtmlElementBase {
                 can_drag: Boolean(this.customization.interaction.can_drag && piece_node && is_point_over_piece(
                     piece_node,
                     event.clientX,
-                    event.clientY,
-                ),),
+                    event.clientY
+                )),
 
                 is_drawing: false,
                 is_dragging: false,
-                legal_targets,
+                legal_targets
             };
 
-            this.try_set_pointer_capture(event.pointerId,);
+            this.try_set_pointer_capture(event.pointerId);
         }
     };
 
-    private try_set_pointer_capture(pointer_id: number,): void {
+    private try_set_pointer_capture(pointer_id: number): void {
         try {
-            this.board.setPointerCapture?.(pointer_id,);
+            this.board.setPointerCapture?.(pointer_id);
         } catch (error) {
             if (!(error instanceof DOMException) || error.name !== "NotFoundError") {
                 throw error;
@@ -2833,7 +2833,7 @@ export class ChessboardElement extends HtmlElementBase {
         }
     }
 
-    private handle_pointer_move = (event: PointerEvent,): void => {
+    private handle_pointer_move = (event: PointerEvent): void => {
         const state = this.drag_state;
 
         if (!state || state.pointer_id !== event.pointerId || state.is_drawing || !state.can_drag) {
@@ -2842,17 +2842,17 @@ export class ChessboardElement extends HtmlElementBase {
 
         if (!state.is_dragging && Math.hypot(
             event.clientX - state.start_x_px,
-            event.clientY - state.start_y_px,
+            event.clientY - state.start_y_px
         ) > this.customization.interaction.drag_threshold_px) {
             state.is_dragging = true;
             this.remove_drag_ghost();
-            this.board.classList.add("dragging",);
-            this.drag_ghost = this.pieces.get(state.from,) ?? null;
+            this.board.classList.add("dragging");
+            this.drag_ghost = this.pieces.get(state.from) ?? null;
 
             if (this.drag_ghost) {
-                this.drag_ghost.getAnimations?.().forEach((animation,) => animation.cancel(),);
-                this.drag_ghost.classList.add("drag_ghost",);
-                this.board_surface.append(this.drag_ghost,);
+                this.drag_ghost.getAnimations?.().forEach((animation) => animation.cancel());
+                this.drag_ghost.classList.add("drag_ghost");
+                this.board_surface.append(this.drag_ghost);
             }
 
             this.render_squares();
@@ -2860,13 +2860,13 @@ export class ChessboardElement extends HtmlElementBase {
 
         if (state.is_dragging && this.drag_ghost) {
             this.drag_pointer = event;
-            this.update_drag_target(event,);
+            this.update_drag_target(event);
             this.schedule_drag_frame();
             event.preventDefault();
         }
     };
 
-    private handle_pointer_up = (event: PointerEvent,): void => {
+    private handle_pointer_up = (event: PointerEvent): void => {
         const state = this.drag_state;
 
         if (state && state.pointer_id !== event.pointerId) {
@@ -2874,17 +2874,17 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (state && !state.is_drawing) {
-            this.handle_pointer_move(event,);
+            this.handle_pointer_move(event);
 
             if (state.is_dragging && this.drag_pointer !== this.processed_drag_pointer) {
                 this.drag_geometry = null;
-                this.render_drag_frame(performance.now(),);
+                this.render_drag_frame(performance.now());
             }
         }
 
         const square = state?.is_dragging ? this.drag_target : this.get_square_at_point(
             event.clientX,
-            event.clientY,
+            event.clientY
         );
 
         if (state?.pointer_id === event.pointerId) {
@@ -2893,16 +2893,16 @@ export class ChessboardElement extends HtmlElementBase {
             this.drag_state = null;
             this.render_squares();
 
-            if (this.board.hasPointerCapture?.(event.pointerId,)) {
-                this.board.releasePointerCapture?.(event.pointerId,);
+            if (this.board.hasPointerCapture?.(event.pointerId)) {
+                this.board.releasePointerCapture?.(event.pointerId);
             }
 
             if (state.is_drawing) {
                 if (square) {
                     this.toggle_mark({
                         from: state.from,
-                        to: square === state.from ? undefined : square,
-                    },);
+                        to: square === state.from ? undefined : square
+                    });
                 }
 
                 return;
@@ -2910,34 +2910,34 @@ export class ChessboardElement extends HtmlElementBase {
 
             if (!state.can_drag && Math.hypot(
                 event.clientX - state.start_x_px,
-                event.clientY - state.start_y_px,
+                event.clientY - state.start_y_px
             ) > this.customization.interaction.drag_threshold_px) {
                 return;
             }
 
             if (state.is_dragging) {
-                if (square && state.legal_targets.has(square,)) {
+                if (square && state.legal_targets.has(square)) {
                     this.move_origin = drag_origin;
                     this.remove_drag_ghost();
 
-                    if (this.get_premove_position().get(state.from,)?.color !== this.game.turn()) {
+                    if (this.get_premove_position().get(state.from)?.color !== this.game.turn()) {
                         this.set_premove(
                             {
                                 from: state.from,
-                                to: square,
+                                to: square
                             },
-                            "pointer",
+                            "pointer"
                         );
 
                         this.move_origin = null;
                     } else if (!this.try_move(
                         state.from,
-                        square,
+                        square
                     )) {
                         this.move_origin = null;
                     }
                 } else {
-                    this.return_drag_ghost(state.from,);
+                    this.return_drag_ghost(state.from);
                 }
 
                 return;
@@ -2948,7 +2948,7 @@ export class ChessboardElement extends HtmlElementBase {
             return;
         }
 
-        this.activate_square(square,);
+        this.activate_square(square);
     };
 
     private start_pointer_release_watch(): void {
@@ -2957,13 +2957,13 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         this.pointer_release_controller = new AbortController();
-        const options = { signal: this.pointer_release_controller.signal, };
+        const options = { signal: this.pointer_release_controller.signal };
 
-        for (const name of ["pointermove", "pointerup", "pointercancel",] as const) {
+        for (const name of ["pointermove", "pointerup", "pointercancel"] as const) {
             this.ownerDocument.addEventListener(
                 name,
                 this.handle_uncaptured_pointer,
-                options,
+                options
             );
         }
 
@@ -2972,14 +2972,14 @@ export class ChessboardElement extends HtmlElementBase {
             this.handle_pointer_restart,
             {
                 ...options,
-                capture: true,
-            },
+                capture: true
+            }
         );
 
         this.ownerDocument.defaultView?.addEventListener(
             "blur",
             this.cancel_pointer_release,
-            options,
+            options
         );
     }
 
@@ -2988,21 +2988,21 @@ export class ChessboardElement extends HtmlElementBase {
         this.pointer_release_controller = null;
     }
 
-    private handle_uncaptured_pointer = (event: PointerEvent,): void => {
-        if (!this.drag_state || event.composedPath().includes(this,)) {
+    private handle_uncaptured_pointer = (event: PointerEvent): void => {
+        if (!this.drag_state || event.composedPath().includes(this)) {
             return;
         }
 
         if (event.type === "pointermove") {
-            this.handle_pointer_move(event,);
+            this.handle_pointer_move(event);
         } else if (event.type === "pointerup") {
-            this.handle_pointer_up(event,);
+            this.handle_pointer_up(event);
         } else if (event.type === "pointercancel") {
-            this.handle_pointer_cancel(event,);
+            this.handle_pointer_cancel(event);
         }
     };
 
-    private handle_pointer_restart = (event: PointerEvent,): void => {
+    private handle_pointer_restart = (event: PointerEvent): void => {
         if (this.drag_state?.pointer_id === event.pointerId) {
             this.cancel_pointer_release();
         }
@@ -3014,13 +3014,13 @@ export class ChessboardElement extends HtmlElementBase {
         this.render_squares();
     };
 
-    private handle_pointer_cancel = (event: PointerEvent,): void => {
+    private handle_pointer_cancel = (event: PointerEvent): void => {
         if (this.drag_state?.pointer_id !== event.pointerId) {
             return;
         }
 
         if (event.type === "lostpointercapture") {
-            if (this.board.hasPointerCapture?.(event.pointerId,)) {
+            if (this.board.hasPointerCapture?.(event.pointerId)) {
                 return;
             }
 
@@ -3039,17 +3039,17 @@ export class ChessboardElement extends HtmlElementBase {
         this.render_squares();
     };
 
-    private handle_context_menu = (event: MouseEvent,): void => {
+    private handle_context_menu = (event: MouseEvent): void => {
         if (this.options.interactive) {
             event.preventDefault();
         }
     };
 
-    private handle_key_down = (event: KeyboardEvent,): void => {
+    private handle_key_down = (event: KeyboardEvent): void => {
         this.interaction_source = "keyboard";
         const target = event.composedPath()[0];
 
-        if (!this.customization.interaction.can_use_keyboard || event.defaultPrevented || (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select",)))) {
+        if (!this.customization.interaction.can_use_keyboard || event.defaultPrevented || (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select")))) {
             return;
         }
 
@@ -3057,70 +3057,70 @@ export class ChessboardElement extends HtmlElementBase {
 
         if (matches_shortcut(
             event,
-            shortcuts.undo,
+            shortcuts.undo
         )) {
             event.preventDefault();
-            this.undo("keyboard",);
+            this.undo("keyboard");
 
             return;
         }
 
         if (matches_shortcut(
             event,
-            shortcuts.redo,
+            shortcuts.redo
         )) {
             event.preventDefault();
-            this.redo("keyboard",);
+            this.redo("keyboard");
 
             return;
         }
 
-        const square = this.get_event_square(event,);
+        const square = this.get_event_square(event);
 
         if (!square) {
             return;
         }
 
-        const file = FILES.indexOf(square[0] ?? "",);
-        const rank = Number(square[1],);
+        const file = FILES.indexOf(square[0] ?? "");
+        const rank = Number(square[1]);
         const direction = this.options.orientation === "black" ? -1 : 1;
 
         const next_file = file + (matches_shortcut(
             event,
-            shortcuts.right,
+            shortcuts.right
         ) ? direction : matches_shortcut(
             event,
-            shortcuts.left,
+            shortcuts.left
         ) ? -direction : 0);
 
         const next_rank = rank + (matches_shortcut(
             event,
-            shortcuts.up,
+            shortcuts.up
         ) ? direction : matches_shortcut(
             event,
-            shortcuts.down,
+            shortcuts.down
         ) ? -direction : 0);
 
         if ((next_file !== file || next_rank !== rank) && next_file >= 0 && next_file < BOARD_SIZE && next_rank >= 1 && next_rank <= BOARD_SIZE) {
             event.preventDefault();
 
             const next_square = `${FILES[next_file]}${next_rank}` as Square;
-            this.squares.get(this.focused_square,)!.tabIndex = -1;
+            this.squares.get(this.focused_square)!.tabIndex = -1;
             this.focused_square = next_square;
 
-            const button = this.squares.get(next_square,)!;
+            const button = this.squares.get(next_square)!;
             button.tabIndex = 0;
             button.focus();
         }
 
         if (matches_shortcut(
             event,
-            this.customization.interaction.keyboard_shortcuts.cancel,
+            this.customization.interaction.keyboard_shortcuts.cancel
         )) {
             this.reset_interaction();
 
             if (this.premove) {
-                this.cancel_premove("keyboard",);
+                this.cancel_premove("keyboard");
             }
 
             this.render_squares();
@@ -3128,14 +3128,14 @@ export class ChessboardElement extends HtmlElementBase {
 
         if (matches_shortcut(
             event,
-            shortcuts.activate,
+            shortcuts.activate
         ) && this.options.interactive) {
             event.preventDefault();
-            this.activate_square(square,);
+            this.activate_square(square);
         }
     };
 
-    private get_event_square(event: Event,): Square | null {
+    private get_event_square(event: Event): Square | null {
         for (const target of event.composedPath()) {
             if (target instanceof HTMLButtonElement && (target as BoardSquare).square_name) {
                 return (target as BoardSquare).square_name ?? null;
@@ -3147,7 +3147,7 @@ export class ChessboardElement extends HtmlElementBase {
 
     private get_square_at_point(
         x: number,
-        y: number,
+        y: number
     ): Square | null {
         const has_browser_geometry = typeof this.shadow.elementFromPoint === "function";
         const bounds = this.board.getBoundingClientRect();
@@ -3156,8 +3156,8 @@ export class ChessboardElement extends HtmlElementBase {
             return null;
         }
 
-        const column = Math.floor((x - bounds.left) * BOARD_SIZE / bounds.width,);
-        const row = Math.floor((y - bounds.top) * BOARD_SIZE / bounds.height,);
+        const column = Math.floor((x - bounds.left) * BOARD_SIZE / bounds.width);
+        const row = Math.floor((y - bounds.top) * BOARD_SIZE / bounds.height);
         const is_black = this.options.orientation === "black";
 
         const estimate = `${FILES[is_black ? LAST_FILE_INDEX - column : column]}${is_black ? row + 1 : BOARD_SIZE - row}` as Square;
@@ -3166,10 +3166,10 @@ export class ChessboardElement extends HtmlElementBase {
             return estimate;
         }
 
-        const candidates = [estimate,];
+        const candidates = [estimate];
 
-        for (const row_offset of [-1, 0, 1,]) {
-            for (const column_offset of [-1, 0, 1,]) {
+        for (const row_offset of [-1, 0, 1]) {
+            for (const column_offset of [-1, 0, 1]) {
                 const candidate_column = column + column_offset;
                 const candidate_row = row + row_offset;
 
@@ -3177,12 +3177,12 @@ export class ChessboardElement extends HtmlElementBase {
                     continue;
                 }
 
-                candidates.push(`${FILES[is_black ? LAST_FILE_INDEX - candidate_column : candidate_column]}${is_black ? candidate_row + 1 : BOARD_SIZE - candidate_row}` as Square,);
+                candidates.push(`${FILES[is_black ? LAST_FILE_INDEX - candidate_column : candidate_column]}${is_black ? candidate_row + 1 : BOARD_SIZE - candidate_row}` as Square);
             }
         }
 
         for (const candidate of candidates) {
-            const square_bounds = this.squares.get(candidate,)?.getBoundingClientRect();
+            const square_bounds = this.squares.get(candidate)?.getBoundingClientRect();
 
             if (square_bounds && x >= square_bounds.left && x < square_bounds.right && y >= square_bounds.top && y < square_bounds.bottom) {
                 return candidate;
@@ -3192,18 +3192,18 @@ export class ChessboardElement extends HtmlElementBase {
         return null;
     }
 
-    private activate_square(square: Square,): void {
-        const piece = this.get_premove_position().get(square,);
+    private activate_square(square: Square): void {
+        const piece = this.get_premove_position().get(square);
 
         if (this.selected_square && this.selected_square !== square) {
-            const selected_piece = this.get_premove_position().get(this.selected_square,);
+            const selected_piece = this.get_premove_position().get(this.selected_square);
 
             if (selected_piece?.color !== this.game.turn() && this.set_premove(
                 {
                     from: this.selected_square,
-                    to: square,
+                    to: square
                 },
-                this.interaction_source,
+                this.interaction_source
             )) {
                 this.selected_square = null;
                 this.render_squares();
@@ -3213,13 +3213,13 @@ export class ChessboardElement extends HtmlElementBase {
 
             if (this.try_move(
                 this.selected_square,
-                square,
+                square
             )) {
                 return;
             }
         }
 
-        this.selected_square = piece && this.can_select_piece(piece,) ? square : null;
+        this.selected_square = piece && this.can_select_piece(piece) ? square : null;
         this.render_squares();
 
         this.dispatchEvent(new CustomEvent(
@@ -3229,16 +3229,16 @@ export class ChessboardElement extends HtmlElementBase {
                     square: this.selected_square,
                     revision: this.revision,
                     reason: "selection changed",
-                    source: this.interaction_source,
+                    source: this.interaction_source
                 },
 
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
     }
 
-    private can_select_piece(piece: Piece,): boolean {
+    private can_select_piece(piece: Piece): boolean {
         if (!this.customization.interaction.can_premove && piece.color !== this.game.turn()) {
             return false;
         }
@@ -3257,12 +3257,12 @@ export class ChessboardElement extends HtmlElementBase {
             return;
         }
 
-        const piece = this.game.get(input.from,);
+        const piece = this.game.get(input.from);
 
         if (!piece || piece.color !== this.queued_premove_color) {
             this.set_premove(
                 null,
-                "premove",
+                "premove"
             );
 
             return;
@@ -3272,44 +3272,44 @@ export class ChessboardElement extends HtmlElementBase {
             return;
         }
 
-        const legal_move = this.get_legal_moves(input.from,).find((move,) => move.to === input.to && (!move.promotion || move.promotion === (input.promotion ?? "q")),);
+        const legal_move = this.get_legal_moves(input.from).find((move) => move.to === input.to && (!move.promotion || move.promotion === (input.promotion ?? "q")));
 
         if (!legal_move) {
             this.set_premove(
                 null,
-                "premove",
+                "premove"
             );
 
             return;
         }
 
         this.premoves.shift();
-        this.publish_premoves("premove",);
+        this.publish_premoves("premove");
 
         this.request_move(
             {
                 ...input,
-                promotion: legal_move.promotion,
+                promotion: legal_move.promotion
             },
-            "premove",
+            "premove"
         );
     }
 
     private try_move(
         from: Square,
-        to: Square,
+        to: Square
     ): MoveRequest | PromotionRequest | null {
-        const legal_moves = this.get_legal_moves(from,).filter((move,) => move.to === to,);
+        const legal_moves = this.get_legal_moves(from).filter((move) => move.to === to);
 
         if (legal_moves.length === 0) {
             return null;
         }
 
-        if (legal_moves.some((move,) => move.promotion,)) {
+        if (legal_moves.some((move) => move.promotion)) {
             const request = {
                 from,
                 to,
-                color: this.game.turn(),
+                color: this.game.turn()
             };
 
             const settings = this.customization.promotion;
@@ -3319,9 +3319,9 @@ export class ChessboardElement extends HtmlElementBase {
                     {
                         from,
                         to,
-                        promotion: settings.default_piece,
+                        promotion: settings.default_piece
                     },
-                    this.interaction_source,
+                    this.interaction_source
                 );
             }
 
@@ -3332,8 +3332,8 @@ export class ChessboardElement extends HtmlElementBase {
 
                 try {
                     settings.request!(
-                        { ...request, },
-                        (promotion,) => {
+                        { ...request },
+                        (promotion) => {
                             if (this.revision !== revision || this.promotion_request !== request) {
                                 return;
                             }
@@ -3342,10 +3342,10 @@ export class ChessboardElement extends HtmlElementBase {
                             this.render_position();
 
                             if (promotion !== null) {
-                                if (!settings.choices.includes(promotion,)) {
+                                if (!settings.choices.includes(promotion)) {
                                     this.emit_error(
                                         "illegal_move",
-                                        "The promotion choice is not enabled.",
+                                        "The promotion choice is not enabled."
                                     );
 
                                     return;
@@ -3355,12 +3355,12 @@ export class ChessboardElement extends HtmlElementBase {
                                     {
                                         from,
                                         to,
-                                        promotion,
+                                        promotion
                                     },
-                                    source,
+                                    source
                                 );
                             }
-                        },
+                        }
                     );
                 } catch (error) {
                     this.reset_interaction();
@@ -3368,11 +3368,11 @@ export class ChessboardElement extends HtmlElementBase {
 
                     this.emit_error(
                         "render_failed",
-                        error,
+                        error
                     );
                 }
             } else {
-                this.show_promotion(request,);
+                this.show_promotion(request);
             }
 
             return request;
@@ -3381,101 +3381,101 @@ export class ChessboardElement extends HtmlElementBase {
         return this.request_move(
             {
                 from,
-                to,
+                to
             },
-            this.interaction_source,
+            this.interaction_source
         );
     }
 
-    private show_promotion(request: PromotionRequest,): void {
+    private show_promotion(request: PromotionRequest): void {
         this.promotion_request = request;
-        this.promotion_capture = this.pieces.get(request.to,) ?? null;
-        this.promotion_capture?.classList.add("promotion_capture",);
+        this.promotion_capture = this.pieces.get(request.to) ?? null;
+        this.promotion_capture?.classList.add("promotion_capture");
 
-        const pawn = this.pieces.get(request.from,);
-        const destination = this.squares.get(request.to,);
+        const pawn = this.pieces.get(request.from);
+        const destination = this.squares.get(request.to);
         const old_rect = this.move_origin ?? pawn?.getBoundingClientRect();
         this.move_origin = null;
 
         if (pawn && destination) {
-            destination.append(pawn,);
+            destination.append(pawn);
 
             if (old_rect && this.can_animate()) {
                 this.animate_piece(
                     pawn,
-                    old_rect,
+                    old_rect
                 );
             }
         }
 
         this.render_squares();
 
-        const panel = document.createElement("div",);
+        const panel = document.createElement("div");
         panel.className = "promotion_panel";
 
         panel.setAttribute(
             "part",
-            "promotion-panel",
+            "promotion-panel"
         );
 
         panel.setAttribute(
             "role",
-            "dialog",
+            "dialog"
         );
 
         panel.setAttribute(
             "aria-label",
-            this.customization.labels.promotion,
+            this.customization.labels.promotion
         );
 
         panel.addEventListener(
             "keydown",
-            (event,) => {
+            (event) => {
                 if (matches_shortcut(
                     event,
-                    this.customization.interaction.keyboard_shortcuts.cancel,
+                    this.customization.interaction.keyboard_shortcuts.cancel
                 )) {
                     this.reset_interaction();
                     this.render_position();
-                    this.squares.get(request.from,)?.focus();
+                    this.squares.get(request.from)?.focus();
                 }
-            },
+            }
         );
 
         for (const promotion of this.customization.promotion.choices) {
-            const button = document.createElement("button",);
+            const button = document.createElement("button");
             button.type = "button";
             button.className = "promotion_choice";
 
             button.setAttribute(
                 "part",
-                "promotion-choice",
+                "promotion-choice"
             );
 
             button.setAttribute(
                 "aria-label",
                 this.format_label(
-                    () => this.customization.labels.format_promotion(promotion,),
-                    `Promote to ${get_promotion_name(promotion,)}`,
-                ),
+                    () => this.customization.labels.format_promotion(promotion),
+                    `Promote to ${get_promotion_name(promotion)}`
+                )
             );
 
             const piece = {
                 color: request.color,
-                type: promotion,
+                type: promotion
             };
 
             const artwork = this.render_piece_art(
                 piece,
-                request.to,
+                request.to
             );
 
             button.append(this.customization.renderers.promotion_choice
                 ? this.render_content(
-                    () => this.customization.renderers.promotion_choice!(piece,),
-                    artwork,
+                    () => this.customization.renderers.promotion_choice!(piece),
+                    artwork
                 )
-                : artwork,);
+                : artwork);
 
             button.dataset.color = request.color;
 
@@ -3488,79 +3488,79 @@ export class ChessboardElement extends HtmlElementBase {
                         {
                             from: request.from,
                             to: request.to,
-                            promotion,
+                            promotion
                         },
-                        this.interaction_source,
+                        this.interaction_source
                     );
 
-                    this.squares.get(request.to,)?.focus();
-                },
+                    this.squares.get(request.to)?.focus();
+                }
             );
 
-            panel.append(button,);
+            panel.append(button);
         }
 
-        this.promotion_layer.replaceChildren(panel,);
+        this.promotion_layer.replaceChildren(panel);
 
         if (this.can_animate()) {
             this.track_animation(panel.animate(
                 [
                     {
                         opacity: 0,
-                        transform: "translateY(6%) scale(.96)",
+                        transform: "translateY(6%) scale(.96)"
                     },
                     {
                         opacity: 1,
-                        transform: "translateY(0) scale(1)",
-                    },
+                        transform: "translateY(0) scale(1)"
+                    }
                 ],
                 {
                     duration: Math.min(
                         PROMOTION_DURATION_MS,
-                        this.options.animation_duration ?? DEFAULT_ANIMATION_DURATION_MS,
+                        this.options.animation_duration ?? DEFAULT_ANIMATION_DURATION_MS
                     ),
 
-                    easing: MOVE_EASING,
-                },
-            ),);
+                    easing: MOVE_EASING
+                }
+            ));
         }
 
         (panel.firstElementChild as HTMLButtonElement)?.focus();
     }
 
-    private toggle_mark(mark: BoardMark,): void {
-        const index = this.marks.findIndex((existing,) => existing.from === mark.from && existing.to === mark.to && (existing.source ?? "user") === (mark.source ?? "user"),);
+    private toggle_mark(mark: BoardMark): void {
+        const index = this.marks.findIndex((existing) => existing.from === mark.from && existing.to === mark.to && (existing.source ?? "user") === (mark.source ?? "user"));
 
         if (index >= 0) {
             this.marks.splice(
                 index,
-                1,
+                1
             );
         } else {
-            this.marks.push(mark,);
+            this.marks.push(mark);
         }
 
         this.set_annotations(
             this.marks,
             undefined,
-            "pointer",
+            "pointer"
         );
     }
 
     private finish_move(
         move: Move,
         reason: ChangeReason,
-        source: ChangeSource,
+        source: ChangeSource
     ): void {
         this.begin_position_change(
             reason,
-            source,
+            source
         );
 
-        this.recorded_moves.push({ ...move, },);
+        this.recorded_moves.push({ ...move });
 
         if (move.captured) {
-            this.captured_pieces[move.color].push(move.captured,);
+            this.captured_pieces[move.color].push(move.captured);
         }
 
         this.cached_pgn = null;
@@ -3568,36 +3568,36 @@ export class ChessboardElement extends HtmlElementBase {
 
         this.last_move = {
             from: move.from,
-            to: move.to,
+            to: move.to
         };
 
         this.reset_interaction();
-        this.render_position(move,);
+        this.render_position(move);
 
         if (this.customization.accessibility.announce_moves) {
             const status = this.get_status();
-            const parts = [`Move ${move.san}.`,];
+            const parts = [`Move ${move.san}.`];
 
             if (move.captured) {
-                parts.push("Capture.",);
+                parts.push("Capture.");
             }
 
             if (move.promotion) {
-                parts.push("Promotion.",);
+                parts.push("Promotion.");
             }
 
             if (status.is_checkmate) {
-                parts.push("Checkmate.",);
+                parts.push("Checkmate.");
             } else if (status.is_check) {
-                parts.push("Check.",);
+                parts.push("Check.");
             }
 
-            this.announce(parts.join(" ",),);
+            this.announce(parts.join(" "));
         }
 
         this.play_move_sound(
             move,
-            reason === "redo" ? "history" : "moves",
+            reason === "redo" ? "history" : "moves"
         );
 
         const detail = this.get_position_detail();
@@ -3607,13 +3607,13 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail: {
                     ...detail,
-                    move,
+                    move
                 },
 
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
 
         if (this.revision !== detail.revision) {
             return;
@@ -3631,13 +3631,13 @@ export class ChessboardElement extends HtmlElementBase {
                 {
                     detail: {
                         ...this.get_status(),
-                        ...this.change_context,
+                        ...this.change_context
                     },
 
                     bubbles: true,
-                    composed: true,
-                },
-            ),);
+                    composed: true
+                }
+            ));
         }
 
         this.execute_premove();
@@ -3646,8 +3646,8 @@ export class ChessboardElement extends HtmlElementBase {
     private release_pointer_capture(): void {
         const pointer_id = this.drag_state?.pointer_id;
 
-        if (pointer_id !== undefined && this.board.hasPointerCapture?.(pointer_id,)) {
-            this.board.releasePointerCapture?.(pointer_id,);
+        if (pointer_id !== undefined && this.board.hasPointerCapture?.(pointer_id)) {
+            this.board.releasePointerCapture?.(pointer_id);
         }
     }
 
@@ -3657,34 +3657,34 @@ export class ChessboardElement extends HtmlElementBase {
         this.drag_state = null;
         this.selected_square = null;
         this.promotion_request = null;
-        this.promotion_capture?.classList.remove("promotion_capture",);
+        this.promotion_capture?.classList.remove("promotion_capture");
         this.promotion_capture = null;
         this.promotion_layer.replaceChildren();
         this.remove_drag_ghost();
     }
 
     private remove_drag_ghost(): void {
-        this.board.classList.remove("dragging",);
+        this.board.classList.remove("dragging");
         this.stop_drag_frames();
         this.drag_return_animation = null;
         const ghost = this.drag_ghost;
         this.drag_ghost = null;
 
         if (ghost) {
-            ghost.getAnimations?.().forEach((animation,) => animation.cancel(),);
+            ghost.getAnimations?.().forEach((animation) => animation.cancel());
 
             ghost.classList.remove(
                 "drag_ghost",
-                "moving",
+                "moving"
             );
 
             ghost.style.transform = "";
             ghost.style.left = "";
             ghost.style.top = "";
 
-            for (const [square, piece,] of this.pieces) {
+            for (const [square, piece] of this.pieces) {
                 if (piece === ghost) {
-                    this.squares.get(square,)?.append(piece,);
+                    this.squares.get(square)?.append(piece);
 
                     break;
                 }
@@ -3692,16 +3692,16 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (this.drag_target) {
-            this.squares.get(this.drag_target,)?.classList.remove("drag_target",);
+            this.squares.get(this.drag_target)?.classList.remove("drag_target");
         }
 
         this.drag_target = null;
     }
 
-    private return_drag_ghost(square: Square,): void {
-        this.board.classList.remove("dragging",);
+    private return_drag_ghost(square: Square): void {
+        this.board.classList.remove("dragging");
         const ghost = this.drag_ghost;
-        const destination = this.squares.get(square,)?.getBoundingClientRect();
+        const destination = this.squares.get(square)?.getBoundingClientRect();
 
         if (!ghost || !destination || !this.can_animate() || typeof ghost.animate !== "function") {
             this.remove_drag_ghost();
@@ -3710,7 +3710,7 @@ export class ChessboardElement extends HtmlElementBase {
         }
 
         if (this.drag_target) {
-            this.squares.get(this.drag_target,)?.classList.remove("drag_target",);
+            this.squares.get(this.drag_target)?.classList.remove("drag_target");
         }
 
         this.drag_target = null;
@@ -3727,7 +3727,7 @@ export class ChessboardElement extends HtmlElementBase {
         const animation = this.animate_piece(
             ghost,
             origin,
-            destination,
+            destination
         );
 
         if (!animation) {
@@ -3739,9 +3739,9 @@ export class ChessboardElement extends HtmlElementBase {
         animation.effect?.updateTiming({
             duration: Math.min(
                 RETURN_DURATION_MS,
-                (this.options.animation_duration ?? DEFAULT_ANIMATION_DURATION_MS) * 1.1,
-            ),
-        },);
+                (this.options.animation_duration ?? DEFAULT_ANIMATION_DURATION_MS) * 1.1
+            )
+        });
 
         this.drag_return_animation = animation;
 
@@ -3753,44 +3753,44 @@ export class ChessboardElement extends HtmlElementBase {
 
         void animation.finished.then(
             finish_return,
-            finish_return,
+            finish_return
         );
     }
 
     private begin_position_change(
         reason: ChangeReason,
-        source: ChangeSource,
+        source: ChangeSource
     ): void {
         this.revision += 1;
 
         this.change_context = {
             revision: this.revision,
             reason,
-            source,
+            source
         };
 
         this.cached_pgn = null;
         this.cached_status = null;
         this.legal_moves_cache.clear();
-        this.end_move_request("stale",);
+        this.end_move_request("stale");
     }
 
     private get_position_detail(): ChessboardPositionDetail {
         return {
             ...this.change_context,
             fen: this.game.fen(),
-            ...(this.options.event_detail === "compact" ? {} : { pgn: this.get_pgn(), }),
+            ...(this.options.event_detail === "compact" ? {} : { pgn: this.get_pgn() })
         };
     }
 
     private emit_change(
         reason: ChangeReason,
-        source: ChangeSource,
+        source: ChangeSource
     ): ChessboardChangeDetail {
         const detail = {
             revision: this.revision,
             reason,
-            source,
+            source
         };
 
         this.dispatchEvent(new CustomEvent(
@@ -3798,9 +3798,9 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail,
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
 
         return detail;
     }
@@ -3808,19 +3808,19 @@ export class ChessboardElement extends HtmlElementBase {
     private rebuild_captures(): void {
         this.captured_pieces = {
             w: [],
-            b: [],
+            b: []
         };
 
         for (const move of this.recorded_moves) {
             if (move.captured) {
-                this.captured_pieces[move.color].push(move.captured,);
+                this.captured_pieces[move.color].push(move.captured);
             }
         }
     }
 
     private emit_request_end(
         request: MoveRequest,
-        status: "committed" | "rejected" | "stale",
+        status: "committed" | "rejected" | "stale"
     ): void {
         this.dispatchEvent(new CustomEvent(
             "chessboard:move_request_end",
@@ -3828,19 +3828,19 @@ export class ChessboardElement extends HtmlElementBase {
                 detail: {
                     request: {
                         ...request,
-                        input: { ...request.input, },
+                        input: { ...request.input }
                     },
 
-                    status,
+                    status
                 },
 
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
     }
 
-    private end_move_request(status: "rejected" | "stale",): void {
+    private end_move_request(status: "rejected" | "stale"): void {
         const request = this.pending_request;
 
         if (request) {
@@ -3849,28 +3849,28 @@ export class ChessboardElement extends HtmlElementBase {
             if (request.source === "premove" && this.premoves.length) {
                 this.set_premove(
                     null,
-                    "premove",
+                    "premove"
                 );
             }
 
             this.emit_request_end(
                 request,
-                status,
+                status
             );
         }
     }
 
-    private track_animation(animation: Animation,): Animation {
-        this.active_animations.add(animation,);
+    private track_animation(animation: Animation): Animation {
+        this.active_animations.add(animation);
 
         const finish = (): void => {
-            this.active_animations.delete(animation,);
+            this.active_animations.delete(animation);
             this.schedule_animation_notification();
         };
 
         void animation.finished.then(
             finish,
-            finish,
+            finish
         );
 
         return animation;
@@ -3884,13 +3884,13 @@ export class ChessboardElement extends HtmlElementBase {
                 this.dispatchEvent(new CustomEvent(
                     "chessboard:animation_complete",
                     {
-                        detail: { revision: this.revision, },
+                        detail: { revision: this.revision },
                         bubbles: true,
-                        composed: true,
-                    },
-                ),);
+                        composed: true
+                    }
+                ));
             }
-        },);
+        });
     }
 
     private emit_position(): void {
@@ -3902,40 +3902,40 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail,
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
 
         if (this.revision === detail.revision) {
             this.emit_change(
                 detail.reason,
-                detail.source,
+                detail.source
             );
         }
     }
 
     private emit_error(
         reason: ChessboardErrorDetail["reason"],
-        error: unknown,
+        error: unknown
     ): void {
-        const cause_message = error instanceof Error ? error.message : String(error,);
+        const cause_message = error instanceof Error ? error.message : String(error);
 
         let message = `${ERROR_OPERATIONS[reason]}: ${cause_message.replace(
             /[.!?]$/,
-            "",
+            ""
         )}.`;
 
         try {
             const translated = this.customization.labels.format_error(
                 reason,
-                message,
+                message
             );
 
             if (typeof translated === "string") {
                 message = translated;
             }
         } catch (format_error) {
-            message += ` The error label formatter failed: ${String(format_error,)}.`;
+            message += ` The error label formatter failed: ${String(format_error)}.`;
         }
 
         this.dispatchEvent(new CustomEvent(
@@ -3943,21 +3943,21 @@ export class ChessboardElement extends HtmlElementBase {
             {
                 detail: {
                     reason,
-                    message,
+                    message
                 },
 
                 bubbles: true,
-                composed: true,
-            },
-        ),);
+                composed: true
+            }
+        ));
     }
 }
 
 export function define_chessboard(): void {
-    if (globalThis.customElements && !customElements.get("chess-board",)) {
+    if (globalThis.customElements && !customElements.get("chess-board")) {
         customElements.define(
             "chess-board",
-            ChessboardElement,
+            ChessboardElement
         );
     }
 }

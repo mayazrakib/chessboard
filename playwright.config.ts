@@ -1,4 +1,4 @@
-import { defineConfig, } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 const TEST_SERVER_HOST = "127.0.0.1";
 const TEST_SERVER_PORT = 3016;
@@ -6,7 +6,7 @@ const TEST_SERVER_URL = `http://${TEST_SERVER_HOST}:${TEST_SERVER_PORT}`;
 
 export default defineConfig({
     testDir: ".",
-    testMatch: ["tests/browser/**/*_test.js", "tests/perf/**/*_test.js",],
+    testMatch: ["tests/browser/**/*_test.js", "tests/perf/**/*_test.js"],
     fullyParallel: true,
     workers: 2,
 
@@ -15,23 +15,23 @@ export default defineConfig({
             name: "chromium",
 
             use: {
-                browserName: "chromium",
-            },
+                browserName: "chromium"
+            }
         },
         {
             name: "firefox",
 
             use: {
-                browserName: "firefox",
-            },
+                browserName: "firefox"
+            }
         },
         {
             name: "webkit",
 
             use: {
-                browserName: "webkit",
-            },
-        },
+                browserName: "webkit"
+            }
+        }
     ],
 
     use: {
@@ -39,16 +39,16 @@ export default defineConfig({
 
         viewport: {
             width: 1000,
-            height: 900,
+            height: 900
         },
 
         reducedMotion: "no-preference",
-        trace: "retain-on-failure",
+        trace: "retain-on-failure"
     },
 
     webServer: {
         command: `node_modules/.bin/vite --host ${TEST_SERVER_HOST} --port ${TEST_SERVER_PORT} --strictPort`,
         reuseExistingServer: true,
-        url: TEST_SERVER_URL,
-    },
-},);
+        url: TEST_SERVER_URL
+    }
+});

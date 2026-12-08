@@ -1,10 +1,10 @@
-import { Button, } from "../component/button";
-import { Input, } from "../component/input";
-import { Label, } from "../component/label";
-import { NativeSelect, NativeSelectOption, } from "../component/native_select";
-import { TabsContent, } from "../component/tabs";
-import { Textarea, } from "../component/textarea";
-import { BOARD_EVENTS, STYLE_PROPERTIES, TEST_POSITIONS, } from "./inspection_catalog";
+import { Button } from "../component/button";
+import { Input } from "../component/input";
+import { Label } from "../component/label";
+import { NativeSelect, NativeSelectOption } from "../component/native_select";
+import { TabsContent } from "../component/tabs";
+import { Textarea } from "../component/textarea";
+import { BOARD_EVENTS, STYLE_PROPERTIES, TEST_POSITIONS } from "./inspection_catalog";
 
 export function InspectionPanel() {
     return (
@@ -22,18 +22,18 @@ export function InspectionPanel() {
                 </div>
                 <p id="inspect_feedback" role="status" className="text-sm text-muted-foreground" />
                 {[
-                    ["status", "Status and Options",],
-                    ["moves", "Legal Moves and History",],
-                    ["position", "FEN, PGN, and UCI",],
-                    ["marks", "Marks and Premove",],
-                    ["rendered", "Geometry, Material, and Accessibility",],
-                    ["styles", "Computed CSS Properties",],
-                ].map(([key, label,],) => (
+                    ["status", "Status and Options"],
+                    ["moves", "Legal Moves and History"],
+                    ["position", "FEN, PGN, and UCI"],
+                    ["marks", "Marks and Premove"],
+                    ["rendered", "Geometry, Material, and Accessibility"],
+                    ["styles", "Computed CSS Properties"]
+                ].map(([key, label]) => (
                     <details key={key} className="inspection_details" open={key === "status"}>
                         <summary>{label}</summary>
                         <pre id={`inspect_${key}`} className="inspection_json" />
                     </details>
-                ),)}
+                ))}
                 <Label className="flex items-center gap-2">
                     <input id="inspect_pointer_enabled" type="checkbox" />
                     Record pointer diagnostics
@@ -57,11 +57,11 @@ export function EventInspector() {
                 Event filter
                 <NativeSelect id="inspect_event_filter">
                     <NativeSelectOption value="all">All board events</NativeSelectOption>
-                    {BOARD_EVENTS.map((name,) => (
+                    {BOARD_EVENTS.map((name) => (
                         <NativeSelectOption key={name} value={name}>
                             {name}
                         </NativeSelectOption>
-                    ),)}
+                    ))}
                 </NativeSelect>
             </Label>
             <Label className="flex items-center gap-2">
@@ -106,11 +106,11 @@ export function PositionControls() {
             <Label className="grid gap-2">
                 Position scenario
                 <NativeSelect id="test_position">
-                    {TEST_POSITIONS.map((position,) => (
+                    {TEST_POSITIONS.map((position) => (
                         <NativeSelectOption key={position.key} value={position.key}>
                             {position.label}
                         </NativeSelectOption>
-                    ),)}
+                    ))}
                 </NativeSelect>
             </Label>
             <div className="flex flex-wrap gap-2">
@@ -188,11 +188,11 @@ export function AttributeControls() {
             <Label className="grid gap-2">
                 Attribute
                 <NativeSelect id="test_attribute">
-                    {["orientation", "theme", "readonly", "coordinates", "fen",].map((name,) => (
+                    {["orientation", "theme", "readonly", "coordinates", "fen"].map((name) => (
                         <NativeSelectOption key={name} value={name}>
                             {name}
                         </NativeSelectOption>
-                    ),)}
+                    ))}
                 </NativeSelect>
             </Label>
             <Label className="grid gap-2">
@@ -214,11 +214,11 @@ export function StyleControls() {
             <Label className="grid gap-2">
                 CSS property
                 <NativeSelect id="test_style">
-                    {STYLE_PROPERTIES.map((name,) => (
+                    {STYLE_PROPERTIES.map((name) => (
                         <NativeSelectOption key={name} value={name}>
                             --chessboard-{name}
                         </NativeSelectOption>
-                    ),)}
+                    ))}
                 </NativeSelect>
             </Label>
             <Label className="grid gap-2">

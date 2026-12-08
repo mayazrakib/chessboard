@@ -1,8 +1,8 @@
-import { Input, } from "@base-ui/react/input"
-import { cn, } from "cn"
-import type { ComponentProps, } from "react"
+import { Input } from "@base-ui/react/input"
+import { cn } from "cn"
+import type { ComponentProps } from "react"
 
-function ChessboardInput({ className, type, ...props }: ComponentProps<"input">,) {
+function ChessboardInput({ className, type, ...props }: ComponentProps<"input">) {
     return (
         <Input
             type={type}
@@ -22,13 +22,13 @@ function ChessboardInput({ className, type, ...props }: ComponentProps<"input">,
                     "md:text-sm",
                     "dark:bg-input/30",
                     "dark:disabled:bg-input/80",
-                    "dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+                    "dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
                 ],
-                className,
+                className
             )}
             {...props}
         />
     )
 }
 
-export { ChessboardInput as Input, }
+export { ChessboardInput as Input }

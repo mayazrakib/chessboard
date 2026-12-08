@@ -1,7 +1,7 @@
-import { cn, } from "cn"
-import type { ComponentProps, } from "react"
+import { cn } from "cn"
+import type { ComponentProps } from "react"
 
-function Textarea({ className, ...props }: ComponentProps<"textarea">,) {
+function Textarea({ className, ...props }: ComponentProps<"textarea">) {
     return (
         <textarea
             data-slot="textarea"
@@ -17,13 +17,13 @@ function Textarea({ className, ...props }: ComponentProps<"textarea">,) {
                     "md:text-sm",
                     "dark:bg-input/30",
                     "dark:disabled:bg-input/80",
-                    "dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+                    "dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
                 ],
-                className,
+                className
             )}
             {...props}
         />
     )
 }
 
-export { Textarea, }
+export { Textarea }

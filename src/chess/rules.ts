@@ -1,4 +1,4 @@
-import { Chess, } from "chess.js";
+import { Chess } from "chess.js";
 
 export type RulesGame = Pick<
     Chess,
@@ -6,9 +6,9 @@ export type RulesGame = Pick<
 >;
 
 export type RulesProvider = {
-    create_game: (fen?: string,) => RulesGame;
+    create_game: (fen?: string) => RulesGame;
 };
 
 export const STANDARD_RULES_PROVIDER: RulesProvider = Object.freeze({
-    create_game: (fen?: string,) => new Chess(fen,),
-},);
+    create_game: (fen?: string) => new Chess(fen)
+});

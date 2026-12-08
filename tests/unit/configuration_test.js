@@ -1,57 +1,57 @@
 import assert from "node:assert/strict";
-import { test, } from "node:test";
+import { test } from "node:test";
 
-import { matches_shortcut, resolve_customization, } from "../../dist/configuration/options.js";
+import { matches_shortcut, resolve_customization } from "../../dist/configuration/options.js";
 
 for (const changes of [
-    { interaction: { drag_threshold_px: -1, }, },
-    { interaction: { touch_mode: "invalid", }, },
-    { accessibility: { announce_moves: 1, }, },
-    { interaction: { can_drag: 1, }, },
-    { interaction: { keyboard_shortcuts: { undo: [1,], }, }, },
-    { interaction: { unknown: true, }, },
-    { pieces: { scale: Infinity, }, },
-    { pieces: { urls: { xx: "/piece.svg", }, }, },
-    { pieces: { urls: { wp: " ", }, }, },
-    { pieces: { resolve_url: "image", }, },
-    { sound: { volume: 1.1, }, },
-    { sound: { urls: { move: false, }, }, },
-    { sound: { enabled: { move: 0, }, }, },
-    { annotations: { clear_on_left_click: "invalid", }, },
-    { annotations: { clear_groups: [null,], }, },
-    { annotations: { arrow_width_squares: 0, }, },
-    { promotion: { choices: [], }, },
-    { promotion: { choices: ["q", "q",], }, },
-    { promotion: { mode: "external", }, },
+    { interaction: { drag_threshold_px: -1 } },
+    { interaction: { touch_mode: "invalid" } },
+    { accessibility: { announce_moves: 1 } },
+    { interaction: { can_drag: 1 } },
+    { interaction: { keyboard_shortcuts: { undo: [1] } } },
+    { interaction: { unknown: true } },
+    { pieces: { scale: Infinity } },
+    { pieces: { urls: { xx: "/piece.svg" } } },
+    { pieces: { urls: { wp: " " } } },
+    { pieces: { resolve_url: "image" } },
+    { sound: { volume: 1.1 } },
+    { sound: { urls: { move: false } } },
+    { sound: { enabled: { move: 0 } } },
+    { annotations: { clear_on_left_click: "invalid" } },
+    { annotations: { clear_groups: [null] } },
+    { annotations: { arrow_width_squares: 0 } },
+    { promotion: { choices: [] } },
+    { promotion: { choices: ["q", "q"] } },
+    { promotion: { mode: "external" } },
     {
         promotion: {
             mode: "automatic",
-            choices: ["n",],
-        },
+            choices: ["n"]
+        }
     },
-    { labels: { board: null, }, },
-    { renderers: { square_overlay: {}, }, },
+    { labels: { board: null } },
+    { renderers: { square_overlay: {} } }
 ]) {
     test(
-        `Invalid customization is rejected: ${JSON.stringify(changes,)}.`,
+        `Invalid customization is rejected: ${JSON.stringify(changes)}.`,
         () => {
-            const previous = resolve_customization({},);
+            const previous = resolve_customization({});
 
             const snapshot = resolve_customization(
                 {},
-                previous,
+                previous
             );
 
             assert.throws(() => resolve_customization(
                 changes,
-                previous,
-            ),);
+                previous
+            ));
 
             assert.deepEqual(
                 previous,
-                snapshot,
+                snapshot
             );
-        },
+        }
     );
 }
 
@@ -61,81 +61,81 @@ test(
         const first = resolve_customization({
             interaction: {
                 can_drag: false,
-                keyboard_shortcuts: { undo: ["u",], },
+                keyboard_shortcuts: { undo: ["u"] }
             },
 
-            pieces: { urls: { wn: "/knight.svg", }, },
+            pieces: { urls: { wn: "/knight.svg" } },
 
             sound: {
                 volume: 0.4,
-                enabled: { check: false, },
-            },
-        },);
+                enabled: { check: false }
+            }
+        });
 
         const second = resolve_customization(
             {
                 interaction: {
                     can_drag: undefined,
-                    keyboard_shortcuts: { redo: ["r",], },
+                    keyboard_shortcuts: { redo: ["r"] }
                 },
 
-                pieces: { urls: { bn: "/black_knight.svg", }, },
-                sound: { volume: undefined, },
+                pieces: { urls: { bn: "/black_knight.svg" } },
+                sound: { volume: undefined }
             },
-            first,
+            first
         );
 
         assert.equal(
             second.interaction.can_drag,
-            true,
+            true
         );
 
         assert.deepEqual(
             second.interaction.keyboard_shortcuts.undo,
-            ["u",],
+            ["u"]
         );
 
         assert.deepEqual(
             second.interaction.keyboard_shortcuts.redo,
-            ["r",],
+            ["r"]
         );
 
         assert.equal(
             second.pieces.urls.wn,
-            "/knight.svg",
+            "/knight.svg"
         );
 
         assert.equal(
             second.sound.volume,
-            0.6,
+            0.6
         );
 
         assert.equal(
             second.sound.enabled.check,
-            false,
+            false
         );
 
-        second.interaction.keyboard_shortcuts.undo.push("z",);
+        second.interaction.keyboard_shortcuts.undo.push("z");
         second.pieces.urls.wn = "/changed.svg";
 
         assert.deepEqual(
             first.interaction.keyboard_shortcuts.undo,
-            ["u",],
+            ["u"]
         );
 
         assert.equal(
             first.pieces.urls.wn,
-            "/knight.svg",
+            "/knight.svg"
         );
 
         assert.equal(
             resolve_customization(
-                { sound: undefined, },
-                first,
+                { sound: undefined },
+                first
             ).sound.enabled.check,
-            true,
+            true
         );
-    },
+    }
 );
 
 test(
@@ -146,31 +146,31 @@ test(
             ctrlKey: true,
             shiftKey: true,
             altKey: false,
-            metaKey: false,
+            metaKey: false
         };
 
         assert.equal(
             matches_shortcut(
                 event,
-                ["Control+Shift+z",],
+                ["Control+Shift+z"]
             ),
-            true,
+            true
         );
 
         assert.equal(
             matches_shortcut(
                 event,
-                ["Control+z",],
+                ["Control+z"]
             ),
-            false,
+            false
         );
 
         assert.equal(
             matches_shortcut(
                 event,
-                [],
+                []
             ),
-            false,
+            false
         );
-    },
+    }
 );

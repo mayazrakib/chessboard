@@ -1,8 +1,8 @@
-import { expect, test, } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test(
     "The playground plays packaged audio, mutes immediately, and follows API mute changes.",
-    async ({ page, },) => {
+    async ({ page }) => {
         await page.addInitScript(() => {
             const play_audio = HTMLMediaElement.prototype.play;
             window.played_sounds = [];
@@ -11,133 +11,133 @@ test(
             HTMLMediaElement.prototype.play = function() {
                 window.last_audio = this;
 
-                return play_audio.call(this,).then(() => {
-                    window.played_sounds.push(this.src,);
-                },);
+                return play_audio.call(this).then(() => {
+                    window.played_sounds.push(this.src);
+                });
             };
 
             document.addEventListener(
                 "chessboard:error",
-                (event,) => {
+                (event) => {
                     if (event.detail.reason === "audio_failed") {
-                        window.audio_errors.push(event.detail.message,);
+                        window.audio_errors.push(event.detail.message);
                     }
-                },
+                }
             );
-        },);
+        });
 
-        await page.goto("/",);
+        await page.goto("/");
 
         const mute = page.getByRole(
             "switch",
-            { name: "Mute sounds", },
+            { name: "Mute sounds" }
         );
 
-        await expect(mute,).toHaveAttribute(
+        await expect(mute).toHaveAttribute(
             "aria-checked",
-            "false",
+            "false"
         );
 
-        await page.locator("#uci_input",).fill("e2e4",);
+        await page.locator("#uci_input").fill("e2e4");
 
         await page.getByRole(
             "button",
             {
                 name: "Play UCI move",
-                exact: true,
-            },
+                exact: true
+            }
         ).click();
 
-        await expect.poll(() => page.evaluate(() => window.played_sounds.length,),).toBe(1,);
-        expect(await page.evaluate(() => window.played_sounds[0],),).toMatch(/\/audio\/move\.mp3$/,);
+        await expect.poll(() => page.evaluate(() => window.played_sounds.length)).toBe(1);
+        expect(await page.evaluate(() => window.played_sounds[0])).toMatch(/\/audio\/move\.mp3$/);
 
         await mute.click();
-        expect(await page.evaluate(() => document.querySelector("chess-board",).is_muted(),),).toBe(true,);
-        expect(await page.evaluate(() => window.last_audio.paused,),).toBe(true,);
-        await page.locator("#uci_input",).fill("d7d5",);
+        expect(await page.evaluate(() => document.querySelector("chess-board").is_muted())).toBe(true);
+        expect(await page.evaluate(() => window.last_audio.paused)).toBe(true);
+        await page.locator("#uci_input").fill("d7d5");
 
         await page.getByRole(
             "button",
             {
                 name: "Play UCI move",
-                exact: true,
-            },
+                exact: true
+            }
         ).click();
 
-        expect(await page.evaluate(() => window.played_sounds.length,),).toBe(1,);
+        expect(await page.evaluate(() => window.played_sounds.length)).toBe(1);
 
-        await page.evaluate(() => document.querySelector("chess-board",).set_muted(false,),);
+        await page.evaluate(() => document.querySelector("chess-board").set_muted(false));
 
-        await expect(mute,).toHaveAttribute(
+        await expect(mute).toHaveAttribute(
             "aria-checked",
-            "false",
+            "false"
         );
 
-        await page.locator("#uci_input",).fill("e4d5",);
+        await page.locator("#uci_input").fill("e4d5");
 
         await page.getByRole(
             "button",
             {
                 name: "Play UCI move",
-                exact: true,
-            },
+                exact: true
+            }
         ).click();
 
-        await expect.poll(() => page.evaluate(() => window.played_sounds.length,),).toBe(2,);
-        expect(await page.evaluate(() => window.played_sounds[1],),).toMatch(/\/audio\/capture\.mp3$/,);
-        expect(await page.evaluate(() => window.audio_errors,),).toEqual([],);
-    },
+        await expect.poll(() => page.evaluate(() => window.played_sounds.length)).toBe(2);
+        expect(await page.evaluate(() => window.played_sounds[1])).toMatch(/\/audio\/capture\.mp3$/);
+        expect(await page.evaluate(() => window.audio_errors)).toEqual([]);
+    }
 );
 
 test(
     "Every packaged recording loads and decodes in the browser.",
-    async ({ page, },) => {
-        await page.goto("/tests/browser/drag.html",);
+    async ({ page }) => {
+        await page.goto("/tests/browser/drag.html");
 
         const recordings = await page.evaluate(async () => {
             const decoded_recordings = [];
 
-            for (const name of ["move", "capture", "check", "checkmate", "draw", "win", "lose",]) {
-                const audio = document.createElement("audio",);
+            for (const name of ["move", "capture", "check", "checkmate", "draw", "win", "lose"]) {
+                const audio = document.createElement("audio");
 
                 const loaded = new Promise((
                     resolve,
-                    reject,
+                    reject
                 ) => {
                     audio.addEventListener(
                         "loadeddata",
                         resolve,
-                        { once: true, },
+                        { once: true }
                     );
 
                     audio.addEventListener(
                         "error",
-                        () => reject(new Error(`Failed to decode ${name}.`,),),
-                        { once: true, },
+                        () => reject(new Error(`Failed to decode ${name}.`)),
+                        { once: true }
                     );
-                },);
+                });
 
-                audio.src = `/assets/audio/${["move", "capture", "check", "checkmate",].includes(name,) ? name : "notification"}.mp3`;
+                audio.src = `/assets/audio/${["move", "capture", "check", "checkmate"].includes(name) ? name : "notification"}.mp3`;
                 audio.load();
                 await loaded;
 
                 decoded_recordings.push({
                     name,
-                    duration_seconds: audio.duration,
-                },);
+                    duration_seconds: audio.duration
+                });
 
-                audio.removeAttribute("src",);
+                audio.removeAttribute("src");
                 audio.load();
             }
 
             return decoded_recordings;
-        },);
+        });
 
-        expect(recordings,).toHaveLength(7,);
+        expect(recordings).toHaveLength(7);
 
         for (const recording of recordings) {
-            expect(recording.duration_seconds,).toBeGreaterThan(0,);
-            expect(Number.isFinite(recording.duration_seconds,),).toBe(true,);
+            expect(recording.duration_seconds).toBeGreaterThan(0);
+            expect(Number.isFinite(recording.duration_seconds)).toBe(true);
         }
-    },
+    }
 );

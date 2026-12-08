@@ -1,5 +1,5 @@
-import type { BoardTheme, ChessboardErrorDetail, ChessboardOptions, QualityProfile, } from "../api/types.js";
-import type { CustomizationOptions, } from "../configuration/options.js";
+import type { BoardTheme, ChessboardErrorDetail, ChessboardOptions, QualityProfile } from "../api/types.js";
+import type { CustomizationOptions } from "../configuration/options.js";
 
 export const FILES = "abcdefgh";
 export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -17,8 +17,8 @@ export const STATE_DURATION_MS = 200;
 export const BOARD_SIZE = FILES.length;
 export const LAST_FILE_INDEX = BOARD_SIZE - 1;
 export const PROMOTION_DURATION_MS = 220;
-export const THEMES: BoardTheme[] = ["brown", "sage", "slate", "linen",];
-export const QUALITY_PROFILES: QualityProfile[] = ["full", "balanced", "minimal",];
+export const THEMES: BoardTheme[] = ["brown", "sage", "slate", "linen"];
+export const QUALITY_PROFILES: QualityProfile[] = ["full", "balanced", "minimal"];
 
 export const ERROR_OPERATIONS: Record<
     ChessboardErrorDetail["reason"],
@@ -28,7 +28,7 @@ export const ERROR_OPERATIONS: Record<
     invalid_position: "Failed to load the position",
     invalid_pgn: "Failed to load the PGN",
     render_failed: "Failed to render board content",
-    audio_failed: "Failed to play board audio",
+    audio_failed: "Failed to play board audio"
 };
 
 export const DEFAULT_OPTIONS: Required<Omit<
@@ -48,5 +48,5 @@ export const DEFAULT_OPTIONS: Required<Omit<
     move_mode: "automatic",
     event_detail: "full",
     playable_color: "both",
-    is_muted: false,
+    is_muted: false
 };

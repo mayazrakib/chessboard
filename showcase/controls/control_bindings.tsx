@@ -1,8 +1,8 @@
-import { type ComponentProps, useEffect, useRef, useState, useSyncExternalStore, } from "react";
+import { type ComponentProps, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { Button, } from "../component/button";
-import { Slider, } from "../component/slider";
-import { Switch, } from "../component/switch";
+import { Button } from "../component/button";
+import { Slider } from "../component/slider";
+import { Switch } from "../component/switch";
 
 type ControlState = {
     is_checked?: boolean;
@@ -25,11 +25,11 @@ const CONTROL_LISTENERS = new Map<
 
 export function update_control(
     identifier: string,
-    changes: ControlState,
+    changes: ControlState
 ): void {
-    const previous = CONTROL_STATES.get(identifier,) ?? {};
+    const previous = CONTROL_STATES.get(identifier) ?? {};
 
-    if (Object.entries(changes,).every(([key, value,],) => previous[key as keyof ControlState] === value,)) {
+    if (Object.entries(changes).every(([key, value]) => previous[key as keyof ControlState] === value)) {
         return;
     }
 
@@ -37,72 +37,72 @@ export function update_control(
         identifier,
         {
             ...previous,
-            ...changes,
-        },
+            ...changes
+        }
     );
 
-    CONTROL_LISTENERS.get(identifier,)?.forEach((listener,) => listener(),);
+    CONTROL_LISTENERS.get(identifier)?.forEach((listener) => listener());
 }
 
 function use_control(
     identifier: string,
-    initial_state: ControlState,
+    initial_state: ControlState
 ): ControlState {
-    if (!CONTROL_STATES.has(identifier,)) {
+    if (!CONTROL_STATES.has(identifier)) {
         CONTROL_STATES.set(
             identifier,
-            initial_state,
+            initial_state
         );
     }
 
     return useSyncExternalStore(
-        (listener,) => {
-            const listeners = CONTROL_LISTENERS.get(identifier,) ?? new Set<() => void>();
+        (listener) => {
+            const listeners = CONTROL_LISTENERS.get(identifier) ?? new Set<() => void>();
 
             CONTROL_LISTENERS.set(
                 identifier,
-                listeners,
+                listeners
             );
 
-            listeners.add(listener,);
+            listeners.add(listener);
 
-            return () => listeners.delete(listener,);
+            return () => listeners.delete(listener);
         },
-        () => CONTROL_STATES.get(identifier,)!,
+        () => CONTROL_STATES.get(identifier)!
     );
 }
 
 function emit_control_change(
     identifier: string,
-    changes: ControlState,
+    changes: ControlState
 ): void {
     update_control(
         identifier,
-        changes,
+        changes
     );
 
-    document.getElementById(identifier,)?.dispatchEvent(new CustomEvent(
+    document.getElementById(identifier)?.dispatchEvent(new CustomEvent(
         "controlchange",
-        { detail: changes, },
-    ),);
+        { detail: changes }
+    ));
 }
 
-export function BoundSwitch({ id, is_checked, }: {
+export function BoundSwitch({ id, is_checked }: {
     id: string;
     is_checked: boolean
-},) {
+}) {
     const state = use_control(
         id,
-        { is_checked, },
+        { is_checked }
     );
 
-    return <Switch id={id} checked={state.is_checked} onCheckedChange={(is_checked,) => emit_control_change(
+    return <Switch id={id} checked={state.is_checked} onCheckedChange={(is_checked) => emit_control_change(
         id,
-        { is_checked, },
+        { is_checked }
     )} />;
 }
 
-export function BoundSlider({ id, initial_value, min, max, step, disabled, "aria-label": label, }: {
+export function BoundSlider({ id, initial_value, min, max, step, disabled, "aria-label": label }: {
     id: string;
     initial_value: number;
     min: number;
@@ -110,18 +110,18 @@ export function BoundSlider({ id, initial_value, min, max, step, disabled, "aria
     step: number;
     disabled?: boolean;
     "aria-label": string;
-},) {
+}) {
     const state = use_control(
         id,
         {
             value: initial_value,
             maximum: max,
-            is_disabled: disabled,
-        },
+            is_disabled: disabled
+        }
     );
 
-    const container = useRef<HTMLDivElement>(null,);
-    const [mount_revision, set_mount_revision,] = useState(0,);
+    const container = useRef<HTMLDivElement>(null);
+    const [mount_revision, set_mount_revision] = useState(0);
 
     useEffect(
         () => {
@@ -133,50 +133,50 @@ export function BoundSlider({ id, initial_value, min, max, step, disabled, "aria
 
             let was_visible = false;
 
-            const observer = new ResizeObserver(([entry,],) => {
+            const observer = new ResizeObserver(([entry]) => {
                 const is_visible = (entry?.contentRect.width ?? 0) > 0;
 
                 if (is_visible && !was_visible) {
-                    set_mount_revision((revision,) => revision + 1,);
+                    set_mount_revision((revision) => revision + 1);
                 }
 
                 was_visible = is_visible;
-            },);
+            });
 
-            observer.observe(element,);
+            observer.observe(element);
 
             return () => observer.disconnect();
         },
-        [],
+        []
     );
 
     return (
         <div id={id} ref={container} className="min-w-0 py-2">
             <Slider
                 key={mount_revision}
-                value={[state.value ?? initial_value,]}
+                value={[state.value ?? initial_value]}
                 min={min}
                 max={Math.max(
                     min + step,
-                    state.maximum ?? max,
+                    state.maximum ?? max
                 )}
                 step={step}
                 disabled={state.is_disabled}
                 aria-label={label}
                 aria-valuetext={state.value_text}
-                onValueChange={(values,) => emit_control_change(
+                onValueChange={(values) => emit_control_change(
                     id,
-                    { value: Array.isArray(values,) ? values[0] : values, },
+                    { value: Array.isArray(values) ? values[0] : values }
                 )}
             />
         </div>
     );
 }
 
-export function BoundButton({ id, disabled, children, ...props }: ComponentProps<typeof Button> & { id: string },) {
+export function BoundButton({ id, disabled, children, ...props }: ComponentProps<typeof Button> & { id: string }) {
     const state = use_control(
         id,
-        { is_disabled: disabled, },
+        { is_disabled: disabled }
     );
 
     return <Button {...props} id={id} disabled={state.is_disabled}>{state.label ?? children}</Button>;

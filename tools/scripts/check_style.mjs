@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, readdirSync, } from "node:fs";
-import { resolve, } from "node:path";
-import { fileURLToPath, } from "node:url";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import ts from "typescript";
 
@@ -8,7 +8,7 @@ const ROOT = process.argv[2]
     ? resolve(process.argv[2])
     : fileURLToPath(new URL(
         "../../",
-        import.meta.url,
+        import.meta.url
     ));
 
 const failures = [];
@@ -17,8 +17,8 @@ function list_sources(directory) {
     return readdirSync(
         directory,
         {
-            withFileTypes: true,
-        },
+            withFileTypes: true
+        }
     ).flatMap((entry) => {
         const path = `${directory}/${entry.name}`;
 
@@ -40,7 +40,7 @@ for (const directory of ["src", "showcase", "electron", "tools", "tests", "bench
     for (const path of list_sources(source_directory)) {
         const content = readFileSync(
             path,
-            "utf8",
+            "utf8"
         );
 
         const source = ts.createSourceFile(
@@ -48,7 +48,7 @@ for (const directory of ["src", "showcase", "electron", "tools", "tests", "bench
             content,
             ts.ScriptTarget.Latest,
             true,
-            /\.(?:tsx|jsx)$/.test(path) ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+            /\.(?:tsx|jsx)$/.test(path) ? ts.ScriptKind.TSX : ts.ScriptKind.TS
         );
 
         if (/\t| +\n|\n\s*\n\s*\n/.test(content) || !content.endsWith("\n") || content.endsWith("\n\n")) {
@@ -75,17 +75,17 @@ for (const directory of ["src", "showcase", "electron", "tools", "tests", "bench
                     continue;
                 }
 
-                const lines = entries.map((entry) => source.getLineAndCharacterOfPosition(entry.getStart(source)).line,);
+                const lines = entries.map((entry) => source.getLineAndCharacterOfPosition(entry.getStart(source)).line);
 
                 if (new Set(lines).size !== lines.length) {
                     const location = source.getLineAndCharacterOfPosition(node.getStart(source));
-                    failures.push(`${path}:${location.line + 1}: Multiple arguments or parameters must use vertical formatting.`,);
+                    failures.push(`${path}:${location.line + 1}: Multiple arguments or parameters must use vertical formatting.`);
                 }
             }
 
             ts.forEachChild(
                 node,
-                visit_node,
+                visit_node
             );
         }
 
