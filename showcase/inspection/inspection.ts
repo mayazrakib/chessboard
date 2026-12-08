@@ -18,7 +18,7 @@ type RecordedEvent = {
     composed: boolean;
 };
 
-function get_control<ElementType extends HTMLElement,>(identifier: string): ElementType {
+function get_control<ElementType extends HTMLElement>(identifier: string): ElementType {
     const element = document.getElementById(identifier);
 
     if (!element) {

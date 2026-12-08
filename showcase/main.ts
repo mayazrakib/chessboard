@@ -104,7 +104,7 @@ let replay: PgnReplay | null = null;
 let replay_timer: number | null = null;
 let is_fen_dirty = false;
 
-function get_element<ElementType extends HTMLElement,>(identifier: string): ElementType {
+function get_element<ElementType extends HTMLElement>(identifier: string): ElementType {
     const element = document.getElementById(identifier);
 
     if (!element) {
