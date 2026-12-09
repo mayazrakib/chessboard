@@ -1,6 +1,17 @@
 import type { Square } from "chess.js";
 
-import type { AnnotationsDetail, BoardMark, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardMoveDetail, ChessboardPositionDetail, ChessboardStatus, MoveInput, MoveRequest, MoveRequestEndDetail } from "./api/types.js";
+import type {
+    AnnotationsDetail,
+    BoardMark,
+    ChessboardChangeDetail,
+    ChessboardErrorDetail,
+    ChessboardMoveDetail,
+    ChessboardPositionDetail,
+    ChessboardStatus,
+    MoveInput,
+    MoveRequest,
+    MoveRequestEndDetail
+} from "./api/types.js";
 import type { ChessboardElement } from "./element/chessboard_element.js";
 
 export { configure_chessboard_assets } from "./infrastructure/assets.js";

@@ -1,17 +1,65 @@
 import { type Color, DEFAULT_POSITION, type Move, type Piece, type PieceSymbol, type Square } from "chess.js";
 
-import type { Annotation, BoardMark, BoardSquare, BoardTheme, ChangeReason, ChangeSource, ChessboardAssets, ChessboardChangeDetail, ChessboardErrorDetail, ChessboardOptions, ChessboardPositionDetail, ChessboardStatus, DragState, HistoryState, MoveInput, MoveRequest, PieceNode, PromotionRequest, ResolvedChessboardOptions } from "../api/types.js";
+import type {
+    Annotation,
+    BoardMark,
+    BoardSquare,
+    BoardTheme,
+    ChangeReason,
+    ChangeSource,
+    ChessboardAssets,
+    ChessboardChangeDetail,
+    ChessboardErrorDetail,
+    ChessboardOptions,
+    ChessboardPositionDetail,
+    ChessboardStatus,
+    DragState,
+    HistoryState,
+    MoveInput,
+    MoveRequest,
+    PieceNode,
+    PromotionRequest,
+    ResolvedChessboardOptions
+} from "../api/types.js";
 
 import { type RulesGame, type RulesProvider, STANDARD_RULES_PROVIDER } from "../chess/rules.js";
 import { format_uci_move, parse_uci_move } from "../chess/uci.js";
 import { matches_shortcut, resolve_customization } from "../configuration/options.js";
 import { validate_annotation, validate_options } from "../configuration/validation.js";
 import { resolve_assets } from "../infrastructure/assets.js";
-import { DRAG_RESPONSE_MS, DRAG_SCALE, DRAG_SCALE_THRESHOLD, MOVE_EASING, advance_drag_spring, create_move_keyframes, get_drag_tilt_degrees } from "../interaction/motion.js";
+import {
+    DRAG_RESPONSE_MS,
+    DRAG_SCALE,
+    DRAG_SCALE_THRESHOLD,
+    MOVE_EASING,
+    advance_drag_spring,
+    create_move_keyframes,
+    get_drag_tilt_degrees
+} from "../interaction/motion.js";
 import { BoardAudio, type BoardSound } from "../media/audio.js";
 import { render_material_rows } from "../rendering/material.js";
 import { create_piece_art, get_piece_name, get_promotion_name, is_point_over_piece } from "../rendering/pieces.js";
-import { BOARD_SIZE, DEFAULT_ANIMATION_DURATION_MS, DEFAULT_FRAME_DURATION_MS, DEFAULT_OPTIONS, DRAG_MAXIMUM_LAG_SQUARES, DRAG_OFFSET_SETTLE_THRESHOLD_PX, DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND, ERROR_OPERATIONS, FILES, HINT_DURATION_MS, LAST_FILE_INDEX, MAXIMUM_PREMOVES, PROMOTION_DURATION_MS, RETURN_DURATION_MS, STATE_DURATION_MS, SVG_NAMESPACE, THEMES, TILT_RESPONSE_TIME_CONSTANT, TILT_SETTLE_THRESHOLD_DEGREES } from "./constants.js";
+import {
+    BOARD_SIZE,
+    DEFAULT_ANIMATION_DURATION_MS,
+    DEFAULT_FRAME_DURATION_MS,
+    DEFAULT_OPTIONS,
+    DRAG_MAXIMUM_LAG_SQUARES,
+    DRAG_OFFSET_SETTLE_THRESHOLD_PX,
+    DRAG_VELOCITY_SETTLE_THRESHOLD_PX_PER_SECOND,
+    ERROR_OPERATIONS,
+    FILES,
+    HINT_DURATION_MS,
+    LAST_FILE_INDEX,
+    MAXIMUM_PREMOVES,
+    PROMOTION_DURATION_MS,
+    RETURN_DURATION_MS,
+    STATE_DURATION_MS,
+    SVG_NAMESPACE,
+    THEMES,
+    TILT_RESPONSE_TIME_CONSTANT,
+    TILT_SETTLE_THRESHOLD_DEGREES
+} from "./constants.js";
 
 const HtmlElementBase = (globalThis.HTMLElement ?? class { }) as typeof HTMLElement;
 
