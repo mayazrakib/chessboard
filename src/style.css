@@ -871,8 +871,14 @@
 
 .piece > * {
     box-sizing: border-box;
-    padding: var(--chessboard-piece-padding, 0px);
-    scale: var(--chessboard-piece-scale, 1);
+    padding: var(
+        --chessboard-piece-padding,
+        0px
+    );
+    scale: var(
+        --chessboard-piece-scale,
+        1
+    );
 }
 
 .piece > img {
@@ -888,8 +894,14 @@
     pointer-events: none;
     display: grid;
     place-items: center;
-    color: var(--chessboard-overlay-color, currentColor);
-    font-size: var(--chessboard-overlay-font-size, 1rem);
+    color: var(
+        --chessboard-overlay-color,
+        currentColor
+    );
+    font-size: var(
+        --chessboard-overlay-font-size,
+        1rem
+    );
 }
 
 .celebration_layer {
