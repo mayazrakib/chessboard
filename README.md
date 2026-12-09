@@ -16,7 +16,12 @@ npm install @mayazrakib/chessboard
 Render the element:
 
 ```html
-<chess-board style="width: min(100%, 36rem)"></chess-board>
+<chess-board
+    style="width: min(
+        100%,
+        36rem
+    )"
+></chess-board>
 ```
 
 Import the package once in your bundled code, and await `board.when_ready()` before calling the board's API:
