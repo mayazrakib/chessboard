@@ -173,7 +173,9 @@
 /**
  * Shadow-tree elements include borders and padding in declared dimensions.
  */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -276,7 +278,8 @@
     --square-overlay: var(--chessboard-last-move);
 }
 
-.square.premove_from, .square.premove_to {
+.square.premove_from,
+.square.premove_to {
     --square-overlay: var(--chessboard-premove);
 }
 
@@ -369,7 +372,8 @@
 }
 
 @keyframes checkmate_glow {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 1;
         transform: scale(1);
     }
@@ -672,7 +676,9 @@
     cursor: pointer;
 }
 
-.promotion_choice:hover, .promotion_choice:focus, .promotion_choice:active {
+.promotion_choice:hover,
+.promotion_choice:focus,
+.promotion_choice:active {
     background: #dedede;
     outline: 2px solid rgba(
         55,
@@ -692,7 +698,11 @@
         animation: none;
     }
 
-    .square, .square_status, .square_status::before, .hint, .square_focus {
+    .square,
+    .square_status,
+    .square_status::before,
+    .hint,
+    .square_focus {
         transition-duration: 0ms !important;
     }
 }
@@ -948,7 +958,8 @@
         opacity: 0;
     }
 
-    8%, 68% {
+    8%,
+    68% {
         opacity: 1;
     }
 
