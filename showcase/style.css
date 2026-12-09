@@ -187,7 +187,14 @@ chess-board {
     margin-top: calc(var(--playground-material-row-height) - var(--playground-controls-padding));
 }
 
-.controls_stage :where(button, input, select, textarea, [role="switch"], [role="tab"]) {
+.controls_stage :where(
+    button,
+    input,
+    select,
+    textarea,
+    [role="switch"],
+    [role="tab"]
+) {
     transition-duration: 200ms;
     transition-timing-function: cubic-bezier(
         .22,
@@ -279,7 +286,14 @@ chess-board {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .controls_stage :where(button, input, select, textarea, [role="switch"], [role="tab"]) {
+    .controls_stage :where(
+        button,
+        input,
+        select,
+        textarea,
+        [role="switch"],
+        [role="tab"]
+    ) {
         transition-duration: 0ms !important;
     }
 }
