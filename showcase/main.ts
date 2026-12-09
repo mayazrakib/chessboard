@@ -598,7 +598,14 @@ document.addEventListener(
 
         const target = event.composedPath()[0];
 
-        if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="slider"], [role="switch"], [role="tab"]'))) {
+        if (target instanceof HTMLElement && (target.isContentEditable || target.closest(`
+            input,
+            textarea,
+            select,
+            [role="slider"],
+            [role="switch"],
+            [role="tab"]
+        `))) {
             return;
         }
 

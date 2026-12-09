@@ -345,7 +345,10 @@ test(
         board.undo();
 
         assert.equal(
-            board.shadowRoot.querySelectorAll(".checked, .checkmated").length,
+            board.shadowRoot.querySelectorAll(`
+                .checked,
+                .checkmated
+            `).length,
             0
         );
 

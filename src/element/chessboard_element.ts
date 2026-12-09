@@ -3122,7 +3122,11 @@ export class ChessboardElement extends HtmlElementBase {
         this.interaction_source = "keyboard";
         const target = event.composedPath()[0];
 
-        if (!this.customization.interaction.can_use_keyboard || event.defaultPrevented || (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select")))) {
+        if (!this.customization.interaction.can_use_keyboard || event.defaultPrevented || (target instanceof HTMLElement && (target.isContentEditable || target.closest(`
+            input,
+            textarea,
+            select
+        `)))) {
             return;
         }
 

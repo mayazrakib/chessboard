@@ -659,7 +659,10 @@ for (const orientation of ["white", "black"]) {
                     await Promise.all(animations.map((animation) => animation.finished));
                 });
 
-                await expect(page.locator(".drag_ghost, .moving")).toHaveCount(0);
+                await expect(page.locator(`
+                    .drag_ghost,
+                    .moving
+                `)).toHaveCount(0);
                 await expect(page.locator(`[data-square="${is_legal ? "e4" : "e2"}"] .piece`)).toHaveCount(1);
                 await expect(page.locator(".piece")).toHaveCount(32);
                 expect(await get_moves(page)).toEqual(is_legal ? ["e2e4"] : []);

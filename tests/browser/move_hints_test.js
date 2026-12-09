@@ -152,7 +152,10 @@ test(
         });
 
         await page.mouse.up();
-        await expect(page.locator(".legal, .legal_capture")).toHaveCount(0);
+        await expect(page.locator(`
+            .legal,
+            .legal_capture
+        `)).toHaveCount(0);
 
         await page.mouse.move(
             origin.x + origin.width / 2,
@@ -168,7 +171,10 @@ test(
 
         await expect(page.locator('[data-square="d5"]')).toHaveClass(/legal_capture/);
         await page.mouse.up();
-        await expect(page.locator(".legal, .legal_capture")).toHaveCount(0);
+        await expect(page.locator(`
+            .legal,
+            .legal_capture
+        `)).toHaveCount(0);
         expect(await page.evaluate(() => document.querySelector("chess-board").get_uci_moves().at(-1))).toBe("e4d5");
     }
 );
