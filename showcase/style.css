@@ -169,7 +169,10 @@
 
 .board_stage {
     grid-area: board;
-    width: min(100%, calc(100dvh - 164px));
+    width: min(
+        100%,
+        calc(100dvh - 164px)
+    );
     justify-self: end;
 }
 
@@ -218,7 +221,10 @@ chess-board {
 }
 
 .control_panels {
-    max-height: max(360px, calc(100dvh - 300px));
+    max-height: max(
+        360px,
+        calc(100dvh - 300px)
+    );
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;

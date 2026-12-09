@@ -931,11 +931,23 @@
     }
 
     48% {
-        transform: translate3d(var(--confetti-mid-drift), 48cqw, 0) rotate(280deg);
+        transform:
+            translate3d(
+                var(--confetti-mid-drift),
+                48cqw,
+                0
+            )
+            rotate(280deg);
     }
 
     100% {
-        transform: translate3d(var(--confetti-end-drift), 110cqw, 0) rotate(620deg);
+        transform:
+            translate3d(
+                var(--confetti-end-drift),
+                110cqw,
+                0
+            )
+            rotate(620deg);
         opacity: 0;
     }
 }
