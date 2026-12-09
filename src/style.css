@@ -78,7 +78,12 @@
     --chessboard-animation-duration: 260ms;
     --chessboard-state-duration: 200ms;
     --chessboard-hint-duration: 220ms;
-    --chessboard-motion-easing: cubic-bezier(.22, .61, .36, 1);
+    --chessboard-motion-easing: cubic-bezier(
+        .22,
+        .61,
+        .36,
+        1
+    );
     display: block;
     width: 100%;
     position: relative;
@@ -99,7 +104,12 @@
 }
 
 :host([data-quality-profile="balanced"]) {
-    --chessboard-shadow: 0 1px 3px rgba(16, 35, 24, .1);
+    --chessboard-shadow: 0 1px 3px rgba(
+        16,
+        35,
+        24,
+        .1
+    );
 }
 
 :host([data-quality-profile="minimal"]) {
