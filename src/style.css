@@ -906,12 +906,23 @@
     width: 1.2%;
     height: 2.2%;
     border-radius: 1px;
-    animation: confetti_fall 2600ms cubic-bezier(.22, .61, .36, 1) forwards;
+    animation: confetti_fall 2600ms cubic-bezier(
+        .22,
+        .61,
+        .36,
+        1
+    )
+        forwards;
 }
 
 @keyframes confetti_fall {
     0% {
-        transform: translate3d(0, -4cqw, 0) rotate(0deg);
+        transform: translate3d(
+            0,
+            -4cqw,
+            0
+        )
+            rotate(0deg);
         opacity: 0;
     }
 

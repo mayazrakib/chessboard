@@ -136,7 +136,14 @@
     --playground-material-row-height: 58px;
     display: grid;
     grid-template-areas: "board controls";
-    grid-template-columns: minmax(0, 720px) minmax(400px, 520px);
+    grid-template-columns: minmax(
+        0,
+        720px
+    )
+        minmax(
+        400px,
+        520px
+    );
     align-content: center;
     align-items: start;
     justify-content: center;
@@ -179,7 +186,12 @@ chess-board {
 
 .controls_stage :where(button, input, select, textarea, [role="switch"], [role="tab"]) {
     transition-duration: 200ms;
-    transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+    transition-timing-function: cubic-bezier(
+        .22,
+        .61,
+        .36,
+        1
+    );
 }
 
 #controls {
@@ -239,7 +251,10 @@ chess-board {
         grid-template-areas:
             "board"
             "controls";
-        grid-template-columns: minmax(0, 600px);
+        grid-template-columns: minmax(
+            0,
+            600px
+        );
         align-items: start;
         padding: 12px;
     }
