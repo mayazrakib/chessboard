@@ -41,7 +41,25 @@ for (const notation of ["e2e4", "e1g1", "e8c8", "a7a8q", "a7a8r", "h2h1b", "h2h1
     );
 }
 
-for (const notation of ["", " ", "0000", "e2e2", "a7a7q", "e2", "e2e4qz", "i2e4", "a0a1", "a8a9", "E2E4", "e2 e4", "e2-e4", "e2e4\ne7e5", "a7a8k", "a7a8p", "a7a8Q"]) {
+for (const notation of [
+    "",
+    " ",
+    "0000",
+    "e2e2",
+    "a7a7q",
+    "e2",
+    "e2e4qz",
+    "i2e4",
+    "a0a1",
+    "a8a9",
+    "E2E4",
+    "e2 e4",
+    "e2-e4",
+    "e2e4\ne7e5",
+    "a7a8k",
+    "a7a8p",
+    "a7a8Q"
+]) {
     test(
         `UCI parsing rejects malformed notation ${JSON.stringify(notation)}.`,
         () => {

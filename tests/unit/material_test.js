@@ -130,7 +130,13 @@ for (const display of ["counts", "stacked"]) {
 
             assert.deepEqual(
                 groups.map((group) => group.getAttribute("aria-label")),
-                ["2 captured black pawns", "1 captured black knight", "1 captured black bishop", "1 captured black rook", "1 captured black queen"]
+                [
+                    "2 captured black pawns",
+                    "1 captured black knight",
+                    "1 captured black bishop",
+                    "1 captured black rook",
+                    "1 captured black queen"
+                ]
             );
 
             assert.equal(

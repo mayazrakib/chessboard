@@ -1056,7 +1056,15 @@ export class ChessboardElement extends HtmlElementBase {
         if (should_restore_position || "piece_renderer" in options || has_customization) {
             this.render_position();
         } else {
-            if (has_changed(["orientation", "interactive", "show_coordinates", "show_legal_moves", "show_last_move", "premove_color", "playable_color"])) {
+            if (has_changed([
+                "orientation",
+                "interactive",
+                "show_coordinates",
+                "show_legal_moves",
+                "show_last_move",
+                "premove_color",
+                "playable_color"
+            ])) {
                 this.render_squares();
             }
 
@@ -1094,7 +1102,24 @@ export class ChessboardElement extends HtmlElementBase {
 
         const game = provider.create_game(fen);
 
-        for (const name of ["board", "fen", "get", "getHeaders", "history", "isCheck", "isCheckmate", "isDraw", "isGameOver", "isStalemate", "loadPgn", "move", "moves", "pgn", "turn", "undo"] as const) {
+        for (const name of [
+            "board",
+            "fen",
+            "get",
+            "getHeaders",
+            "history",
+            "isCheck",
+            "isCheckmate",
+            "isDraw",
+            "isGameOver",
+            "isStalemate",
+            "loadPgn",
+            "move",
+            "moves",
+            "pgn",
+            "turn",
+            "undo"
+        ] as const) {
             if (!game || typeof game[name] !== "function") {
                 throw new TypeError(`Failed to configure rules: the game requires ${name}.`);
             }

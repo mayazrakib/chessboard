@@ -100,7 +100,14 @@ test(
             260
         );
 
-        for (const [duration_ms, expected_ms] of [[-1, 0], [0, 0], [12.5, 12.5], [NaN, default_duration_ms], [Infinity, default_duration_ms], ["100", default_duration_ms]]) {
+        for (const [duration_ms, expected_ms] of [
+            [-1, 0],
+            [0, 0],
+            [12.5, 12.5],
+            [NaN, default_duration_ms],
+            [Infinity, default_duration_ms],
+            ["100", default_duration_ms]
+        ]) {
             board.set_options({ animation_duration: duration_ms });
 
             assert.equal(
@@ -401,7 +408,12 @@ for (const orientation of ["white", "black"]) {
                 }
             }
 
-            for (const [x, y] of [[bounds.right, bounds.top], [bounds.left, bounds.bottom], [bounds.left - 0.001, bounds.top], [bounds.left, bounds.top - 0.001]]) {
+            for (const [x, y] of [
+                [bounds.right, bounds.top],
+                [bounds.left, bounds.bottom],
+                [bounds.left - 0.001, bounds.top],
+                [bounds.left, bounds.top - 0.001]
+            ]) {
                 assert.equal(
                     board.get_square_at_point(
                         x,

@@ -98,7 +98,11 @@ board.set_rules_provider(provider);
         ["Missing annotation groups are rejected.", "Annotation", '{ from: "a1", id: "arrow" }'],
         ["Unsupported annotation colors are rejected.", "BoardMark", '{ from: "a1", color: "purple" }'],
         ["Unsupported change sources are rejected.", "ChangeSource", '"network"'],
-        ["Unsupported request end statuses are rejected.", "MoveRequestEndDetail", '{ request: { id: 1, revision: 0, input: { from: "e2", to: "e4" }, source: "api" }, status: "pending" }'],
+        [
+            "Unsupported request end statuses are rejected.",
+            "MoveRequestEndDetail",
+            '{ request: { id: 1, revision: 0, input: { from: "e2", to: "e4" }, source: "api" }, status: "pending" }'
+        ],
         ["A null sprite URL is rejected.", "ChessboardAssets", '{ piece_sprite_url: null }']
     ].map(([name, type_name, expression]) => ({
         name,
